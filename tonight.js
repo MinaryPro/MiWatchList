@@ -1,7 +1,7 @@
 "use strict";
 // Suggestions calculées dans le navigateur. Les requêtes de durée et d’offre
 // sont limitées aux titres à vérifier, après application des filtres locaux.
-function createTonight({fetch,shared,$,fold,cover,esc,items,discover,keyOf,category,episodeLimit,apiKey,ownKey,open,openKeys,openDetail,preview}){
+function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,keyOf,category,episodeLimit,apiKey,ownKey,open,openKeys,openDetail,preview}){
   const kinds=["film","serie","anime"];
   const services={
     netflix:["netflix","netflixstandardwithads","netflixstandardavecpub"],
@@ -69,7 +69,8 @@ function createTonight({fetch,shared,$,fold,cover,esc,items,discover,keyOf,categ
     if(!tmdb(x)||!apiKey()||!navigator.onLine)throw Error("missing");
     const type=x.category==="film"?"movie":"tv";
     const url="https://api.themoviedb.org/3/"+type+"/"+x.externalId+"?api_key="+encodeURIComponent(apiKey())+"&language=fr-FR&append_to_response=watch%2Fproviders";
-    const details=await get(url,{},signal);
+    const memo=detailData(x);
+    const details=memo?.["watch/providers"]?memo:await get(url,{},signal);
     if(!details||Number(details.id)!==Number(x.externalId))throw Error("data");
     const french=details["watch/providers"]?.results?.FR;
     function providers(field){
@@ -157,7 +158,7 @@ function createTonight({fetch,shared,$,fold,cover,esc,items,discover,keyOf,categ
       const mine=x.id!=null;
       if(filter.kind&&x.category!==filter.kind)continue;
       if(mine){
-        if(filter.scope==="fresh"||["termine","abandonne"].includes(x.status))continue;
+        if(filter.scope==="fresh"||["termine","abandonne","a_jour"].includes(x.status))continue;
         if(filter.scope==="resume"&&x.status!=="en_cours"&&x.status!=="pause")continue;
         const max=episodeLimit(x);
         if(episodic(x)&&max>0&&x.episodesWatched>=max)continue;

@@ -2,8 +2,9 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="strict-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>MiWatchList 3.0 — Suivi films, séries, animés, jeux, musique &amp; livres</title>
+<title>MiWatchList 4.0 — Suivi films, séries, animés, jeux, musique &amp; livres</title>
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%237dd8ff'/%3E%3Cstop offset='0.45' stop-color='%230a84ff'/%3E%3Cstop offset='1' stop-color='%235e5ce6'/%3E%3C/linearGradient%3E%3ClinearGradient id='s' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='white' stop-opacity='0.32'/%3E%3Cstop offset='0.6' stop-color='white' stop-opacity='0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Crect width='64' height='30' rx='16' fill='url(%23s)'/%3E%3Cpath d='M24 19v26l24-13z' fill='white'/%3E%3C/svg%3E">
 <link rel="icon" type="image/png" sizes="16x16" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABAAAAAQCAYAAAAf8/9hAAACM0lEQVR4nG2SPWtUQRSGn5k7s5tsMCoYDaKQQsFatNbG1FrbaSFIEP+C9kKQFDYGW7E2jeAHEv0DsdEIgYAguCEf7u6dr3Ms7t1khRTDmRnOc+Z9zxkDsPxNL1dTLKfIzVAzHRImZUgZ4sRKGY3CKBY+1ns8fnvP/DDPNvRSsbwzXRZ2+xBTkxzaGBOEcWzv/BToQLYo9pbbiay4GRZ2fpFSwYeJxDo2+8lFUapdSb1etaCDtGIermusEy4kTGiBUYRhBBUYhuYcImhRvCheBFdUnUh2/RE+xDYpwSg0oBb4/ge6FkqBHFu4CK4pYryot8PQvDYMDbxfAwKvb8Oj6xAj9HeVqjQv26xUWaiyYpNgQ2rkhdR4riMMApztwdMb8PU+PLgGEoS/B0JHxzYUr4odxSNw1PqPCWKBonBlDl7cMXxeqrh71WKyHPbBF8WFMdyCIUJHAQOMI3B+FuZ7iiuCRxtYBDeG6wkbMygWQ2WhP4BX65nVT5ndPWFuSnEt7EVx4xGNC0hWprtKFsPqF2HlQ2b7d+FMV5nvKSa18tuJmIvPVcc9oCg2K6edcGEGNrYLpypltlJMFlz5H24UBFJIOM1qOqJ4FUKt/NwX5qea8ZEOZz8JqyuSbZ14TwfjRZKTJrGrwomqUVOVia4ffiRJPTdrvOh7awNLfihb3U7lfWmrFz2Se4zsGXfSEw62vNElu//EbNqYFl0sax6GXlQbJcd61g7VkDRaM3mw+Obluc1/B8vg0p7TmssAAAAASUVORK5CYII=">
 <link rel="icon" type="image/png" sizes="32x32" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE+klEQVR4nLWXS4gdRRSGv1PVd2YyYzAPZ1DIuBE3EgTFkJW4yEJEhIAGfIAgxE0iulLjQkwEJUQjJJKNxAdZRoNZx4yPhRCMEB84BESUKKiLZNQ4mbnddc5x0X1n+vbtuTMKNhRd1VVd3/+fenULAO4CgIgfu+jbQofdqWBHMm7WRJYMMQMz0F5SUC/zprXnVaraukIy45I6M2mR4ycflvNQ8RCXHvyl/cimxzgYAs9IZGRxAfK8All7agP3CbRSJAIeocjJPefInd+z78B+HEB2nfR4chf+xkVOjW9k59zvkAxVJagjPVBq63yN5aS4KhbxOH690P3DTm9/Ijw4+z4iAK9844eum+TZuV/J1emoIVqHan/nzeeppU39uRkEd4K7i3mxbkMcKS6n187u7TwnL3/nd7jxZZHwIhFUS9f1TpM24A1AnwDtf16DExyCuwewCOKqd2XzC+ztjBPm51G1Cl4H6yBo6d4Q2LybgbgTbQlOABE1RsY6wbppb9ZVdizO492C0HM1AF5jvgdP2uqc2CubBzNcirAju1YwrYb0XhwANMpmkGtNZKNNUYNHd0JPCPVIIDHPEbPp7FoiaoKi5rxodl4B8gR/d2EslvXd1B+tlBrOjRJcK8cqItU9Zt2iAWoBJ4VuAeMZbLsRPv6xBK3LSlF56g+7m+MOuIM74g5VWazMS1UXBkLZgzbmQ6EQgHfvhxMPwNZJ+O1qGRHKvpacxyWH3uc4DtRRCmhzXE9apTzBQoJ7b4Ezj8LxB2B6PcxdBS2cEak6bYGH+nzwWrtUuRs2DL16tTIK6pBFePx2+OJJOHgvTK5zrlwtQ1wKqcGtPv61JdkTMMx9U4QDUcqwq8H6UXj+bji/J7DvHmFUnLm/S4cdKngj7Et56wmw4fB6Xf2KoRSkBlPXwav3BT7dE9m9PVAUzp/zTqQx5nV46xxYJTUv6QmpInLrpHD0ocjM0x0euSvg6kRWnhvZUOctO5wPalhWUqu86XqYGqccAhl03otKthbXZst3aWGrlVGIAa7Mw3ufJ97+LHH5L2PzOhkMe20yriqgfvwGr74uqsscREpwnuDEOeWtzxI//e5sGHOmJgTX/rAPDsEq8ELBjUq9gwtWbTwxlEI+uGAc+0T59pKyfgSmJhxX+uE2CB86BPWDJbrj1YtqEKQMxKffO69/lDj3gzEaYGqihJo2llqL815dq4DmqRYqx5k7G8bhq1+cQ2eVM7NGdGfzGIg5llZYaivAl+aADoWXDXEHg6feV05/bSx2nU1jJdC1PHDWCq+OZII7Mn3UfRg81sYOcxYWYcOo08FBW/b21eAGsdohYxUBVSPWl1wTvlQGxseq49ZW2eFWgtfeETcNhfJzcjwpvhK8voTcBjv6t/Dg5plkHp2fQyqYSQFRxYbB2061/+o8uFsnjEo0mwk5HNNFLALB3IfCmx8T/xpeuo9EPJ+3iBwL116QC1LY4WyCGNyL4Ob/D7z6JzAvJkY3Rax7+NQ7UxeEXR65Dd8Y7FRnPOzkaiKYa3QPEWRw/BqOVtjhgi/vnpUpiy5xYuwGioXLp7du2fzg7Cwi4IID+5Ep0sEY5JlM4ogUEDSvddLuvFVY49Mrk4wsjCApz8WKI1u3vLnvwIH9zvLJ4lJlfcuL+bYgcXcw3RHUbo7mWXCXtl1sDXAPkKLJpShxhiI//uF7k32/5/8AlDvYRa0m/a8AAAAASUVORK5CYII=">
@@ -12,12 +13,12 @@
 <link rel="icon" type="image/png" sizes="512x512" href="assets/icon-512.png">
 <link rel="shortcut icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAE+klEQVR4nLWXS4gdRRSGv1PVd2YyYzAPZ1DIuBE3EgTFkJW4yEJEhIAGfIAgxE0iulLjQkwEJUQjJJKNxAdZRoNZx4yPhRCMEB84BESUKKiLZNQ4mbnddc5x0X1n+vbtuTMKNhRd1VVd3/+fenULAO4CgIgfu+jbQofdqWBHMm7WRJYMMQMz0F5SUC/zprXnVaraukIy45I6M2mR4ycflvNQ8RCXHvyl/cimxzgYAs9IZGRxAfK8All7agP3CbRSJAIeocjJPefInd+z78B+HEB2nfR4chf+xkVOjW9k59zvkAxVJagjPVBq63yN5aS4KhbxOH690P3DTm9/Ijw4+z4iAK9844eum+TZuV/J1emoIVqHan/nzeeppU39uRkEd4K7i3mxbkMcKS6n187u7TwnL3/nd7jxZZHwIhFUS9f1TpM24A1AnwDtf16DExyCuwewCOKqd2XzC+ztjBPm51G1Cl4H6yBo6d4Q2LybgbgTbQlOABE1RsY6wbppb9ZVdizO492C0HM1AF5jvgdP2uqc2CubBzNcirAju1YwrYb0XhwANMpmkGtNZKNNUYNHd0JPCPVIIDHPEbPp7FoiaoKi5rxodl4B8gR/d2EslvXd1B+tlBrOjRJcK8cqItU9Zt2iAWoBJ4VuAeMZbLsRPv6xBK3LSlF56g+7m+MOuIM74g5VWazMS1UXBkLZgzbmQ6EQgHfvhxMPwNZJ+O1qGRHKvpacxyWH3uc4DtRRCmhzXE9apTzBQoJ7b4Ezj8LxB2B6PcxdBS2cEak6bYGH+nzwWrtUuRs2DL16tTIK6pBFePx2+OJJOHgvTK5zrlwtQ1wKqcGtPv61JdkTMMx9U4QDUcqwq8H6UXj+bji/J7DvHmFUnLm/S4cdKngj7Et56wmw4fB6Xf2KoRSkBlPXwav3BT7dE9m9PVAUzp/zTqQx5nV46xxYJTUv6QmpInLrpHD0ocjM0x0euSvg6kRWnhvZUOctO5wPalhWUqu86XqYGqccAhl03otKthbXZst3aWGrlVGIAa7Mw3ufJ97+LHH5L2PzOhkMe20yriqgfvwGr74uqsscREpwnuDEOeWtzxI//e5sGHOmJgTX/rAPDsEq8ELBjUq9gwtWbTwxlEI+uGAc+0T59pKyfgSmJhxX+uE2CB86BPWDJbrj1YtqEKQMxKffO69/lDj3gzEaYGqihJo2llqL815dq4DmqRYqx5k7G8bhq1+cQ2eVM7NGdGfzGIg5llZYaivAl+aADoWXDXEHg6feV05/bSx2nU1jJdC1PHDWCq+OZII7Mn3UfRg81sYOcxYWYcOo08FBW/b21eAGsdohYxUBVSPWl1wTvlQGxseq49ZW2eFWgtfeETcNhfJzcjwpvhK8voTcBjv6t/Dg5plkHp2fQyqYSQFRxYbB2061/+o8uFsnjEo0mwk5HNNFLALB3IfCmx8T/xpeuo9EPJ+3iBwL116QC1LY4WyCGNyL4Ob/D7z6JzAvJkY3Rax7+NQ7UxeEXR65Dd8Y7FRnPOzkaiKYa3QPEWRw/BqOVtjhgi/vnpUpiy5xYuwGioXLp7du2fzg7Cwi4IID+5Ep0sEY5JlM4ogUEDSvddLuvFVY49Mrk4wsjCApz8WKI1u3vLnvwIH9zvLJ4lJlfcuL+bYgcXcw3RHUbo7mWXCXtl1sDXAPkKLJpShxhiI//uF7k32/5/8AlDvYRa0m/a8AAAAASUVORK5CYII=">
 <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png">
-<link rel="manifest" href="./manifest.webmanifest?v=3.0">
+<link rel="manifest" href="./manifest.webmanifest?v=4.0">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="MiWatchList">
-<link rel="stylesheet" href="style.css?v=3.0">
+<link rel="stylesheet" href="style.css?v=4.0">
 </head>
 <body>
 <header>
@@ -48,7 +49,7 @@
       <button class="view-tab" data-view="calendar"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M8 3v4m8-4v4M3 10h18M8 15h2m4 0h2"/></svg> Calendrier</button>
     </nav>
     <div class="tools">
-      <button class="icon-btn" id="findBtn" title="Rechercher dans ma bibliothèque"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg></button>
+      <button class="icon-btn" id="findBtn" title="Recherche universelle (Ctrl ou ⌘ + K)" aria-label="Recherche universelle"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg></button>
       <button class="icon-btn" id="settingsBtn" title="Réglages"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 11-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 11-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 11-2.83-2.83l.06-.06A1.65 1.65 0 005 15a1.65 1.65 0 00-1.51-1H3.4a2 2 0 110-4h.09A1.65 1.65 0 005 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 112.83-2.83l.06.06A1.65 1.65 0 009 5c.6-.25 1-.84 1-1.51V3.4a2 2 0 114 0v.09c0 .67.4 1.26 1 1.51.62.26 1.35.13 1.82-.33l.06-.06a2 2 0 112.83 2.83l-.06.06c-.46.47-.59 1.2-.33 1.82.25.6.84 1 1.51 1H21a2 2 0 110 4h-.09c-.67 0-1.26.4-1.51 1z"/></svg></button>
       <button class="btn btn-primary" id="addBtn" data-add="" aria-label="Ajouter un titre"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M12 5v14"/></svg><span>Ajouter</span></button>
       <button id="profileBtn" title="Mon profil" aria-label="Mon profil" aria-haspopup="dialog"><span class="personBadge" id="myBadge" aria-hidden="true"></span></button>
@@ -101,7 +102,7 @@
       <div class="shelf-head">
         <h2>À découvrir</h2>
         <div class="segments" id="discoverTabs">
-          <button data-kind="all" class="active">Tout</button><button data-kind="film">Films</button><button data-kind="serie">Séries</button><button data-kind="anime">Animés</button>
+          <button data-kind="all" class="active">Tout</button><button data-kind="personal">Pour toi</button><button data-kind="film">Films</button><button data-kind="serie">Séries</button><button data-kind="anime">Animés</button>
         </div>
         <div class="arrows">
           <button class="icon-btn" id="refreshHome" title="Actualiser les deux sélections" aria-label="Actualiser les deux sélections"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5v6h-6M4 19v-6h6M20 11A8 8 0 0 0 6 6M4 13a8 8 0 0 0 14 5"/></svg></button>
@@ -109,7 +110,7 @@
           <button class="icon-btn" id="forward" title="Défiler vers la droite"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
         </div>
       </div>
-      <div class="feedBar"><span id="feedNote" role="status"></span><button id="feedKeys" hidden>Activer TMDB</button></div>
+      <div class="feedBar"><span hidden id="tasteNote" role="status"></span><button hidden id="tasteMore">Autres idées</button><span id="feedNote" role="status"></span><button id="feedKeys" hidden>Activer TMDB</button></div>
       <div id="picks"></div>
     </section>
     <section class="shelf" id="shortcuts">
@@ -144,7 +145,7 @@
   </div>
     </div>
     <div id="listContext" hidden><button class="btn" id="exitList"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg> Mes listes</button><strong id="listContextName"></strong><button class="icon-btn" id="manageList" title="Modifier la liste"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M14 5l5 5m-9 10H4v-6L16 2a2 2 0 0 1 2.8 0L22 5.2a2 2 0 0 1 0 2.8L10 20ZM14 20h8"/></svg></button></div>
-    <div class="cat-tabs" id="libraryCatTabs">
+    <div id="categoryWrap40"><div class="cat-tabs" id="libraryCatTabs">
     <button class="cat-tab active" data-cat="all">Tous</button>
     <button class="cat-tab" data-cat="film">Films</button>
     <button class="cat-tab" data-cat="serie">Séries</button>
@@ -154,6 +155,7 @@
     <button class="cat-tab" data-cat="livre">Livres</button>
   </div>
   
+    <label id="catPick40"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg><select id="category40" aria-label="Toutes les catégories"></select></label></div>
     <div class="toolbar">
       <div class="local"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input id="localQ" type="search" aria-label="Filtrer la bibliothèque" placeholder="Rechercher…"></div>
       <button id="onlyFav" class="icon-btn" title="Mes favoris" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M20.5 5.5a5.5 5.5 0 0 0-7.8 0L12 6.3l-.7-.8a5.5 5.5 0 1 0-7.8 7.8L12 21l8.5-7.7a5.5 5.5 0 0 0 0-7.8Z"/></svg></button>
@@ -172,11 +174,17 @@
       <option value="a_voir">À voir/jouer</option>
       <option value="en_cours">En cours</option>
       <option value="pause">En pause</option>
+      <option value="a_jour">À jour</option>
       <option value="termine">Terminé</option>
       <option value="abandonne">Abandonné</option>
     </select>
     <select id="sortBy">
       <option value="added_desc">Ajouts récents</option>
+      <option value="recent">Modifiés récemment</option>
+      <option value="progress_desc">Progression ↓</option>
+      <option value="runtime_asc">Durée croissante</option>
+      <option value="rating_public">Note publique ↓</option>
+      <option value="year_asc">Année ↑</option>
       <option value="added_asc">Plus anciens</option>
       <option value="alpha">Alphabétique</option>
       <option value="artist_alpha">Artiste (A-Z)</option>
@@ -188,6 +196,19 @@
   </div>
   
     </div>
+    <div class="filterRail">
+      <button id="filterTools" aria-expanded="false" aria-controls="advanced31"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18l-7 8v6l-4 2v-8z"/></svg><span id="filterLabel">Filtres avancés</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+      <button id="reset31" hidden>Effacer</button>
+    </div>
+    <div id="advanced31" hidden>
+      <label>Genre<select id="genre31"><option value="">Tous</option></select></label>
+      <label>Source<select id="source31"><option value="">Toutes</option></select></label>
+      <label>Ma note<select id="score31"><option value="">Toutes</option><option value="unrated">Non noté</option><option value="5">5 et plus</option><option value="6">6 et plus</option><option value="7">7 et plus</option><option value="8">8 et plus</option><option value="9">9 et plus</option><option value="10">10 sur 10</option></select></label>
+      <label>État de la fiche<select id="state31"><option value="">Toutes</option><option value="started">En partie</option><option value="notes">Avec notes</option><option value="unlisted">Sans liste</option><option value="noCover">Sans affiche</option><option value="duplicate">Doublons</option></select></label>
+      <div class="filterYears"><label>De<input id="minYear31" placeholder="Année" min="1" max="9999" type="number" inputmode="numeric"></label><label>À<input id="maxYear31" placeholder="Année" min="1" max="9999" type="number" inputmode="numeric"></label></div>
+      <button id="review31">Comparer les doublons</button>
+      <p role="status" id="filterWarning" hidden>L’année de début dépasse l’année de fin.</p>
+    </div>
     <div id="backupReminder" class="backup-banner" style="display:none;">
       <span id="backupReminderText"></span>
       <div style="display:flex; gap:8px; flex-shrink:0;">
@@ -196,8 +217,20 @@
       </div>
     </div>
     
-    <div id="libResume"><section id="resumeSection" style="display:none"><h2>Reprendre</h2><div class="resume-row" id="resumeRow"></div></section></div>
+    <div id="libResume"><section id="resumeSection" style="display:none"><div class="followHead">
+      <h2>À suivre</h2>
+      <div id="followModes" role="group" aria-label="Choisir le suivi"><button data-follow="en_cours">En cours</button><button data-follow="a_jour">À jour</button><button data-follow="week">7 jours</button></div>
+      <button id="followMore" class="textAction"></button>
+      <div id="followSteps"><button id="followPrev" aria-label="Titres précédents"></button><button id="followNext" aria-label="Titres suivants"></button></div>
+      </div>
+      <div class="resume-row" id="resumeRow"></div>
+      <div id="followEmpty" hidden>Aucune sortie enregistrée dans les sept prochains jours. <button id="followPlan" class="textAction">Ouvrir le calendrier</button></div></section></div>
     <div class="grid" id="grid"></div>
+    <nav id="pages35" aria-label="Pages de la bibliothèque" hidden>
+      <button class="btn" id="prev35">Précédente</button>
+      <label>Page <select id="page35"></select></label>
+      <button class="btn" id="next35">Suivante</button>
+    </nav>
     <div class="empty-state" id="emptyState" style="display:none"></div>
   </div>
   <div id="calendarView" class="view" style="display:none">
@@ -224,7 +257,8 @@
         <div class="calLegend"><span><i></i>Avec sortie</span><button id="calJump" hidden>Prochaine sortie →</button></div>
       </section>
       <section class="calAgenda">
-        <div class="calBar"><h2 id="calHeading">Sorties</h2><select id="calFilter" aria-label="Filtrer par catégorie"><option value="">Tous les titres</option><option value="fav">Favoris</option></select></div>
+        <div class="calBar"><h2 id="calHeading">Sorties</h2><select id="calFilter" aria-label="Filtrer par catégorie"><option value="">Tous les titres</option><option value="fav">Favoris</option><option value="premiere">Nouvelles saisons</option><option value="episode">Épisodes</option></select></div>
+        <div id="calHorizon"><button id="calUpcoming" aria-pressed="false">À venir sur 90 jours</button><span id="calSeasonCount"></span></div>
         <div id="calEvents"></div>
       </section>
     </div>
@@ -287,8 +321,10 @@
 <div class="overlay" id="findOverlay">
   <div class="modal sheet">
     <div class="settings-head"><h2>Rechercher</h2><button class="close-x" data-dismiss>×</button></div>
-    <div class="local"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" id="findInput" placeholder="Titre, artiste ou auteur" aria-label="Rechercher un titre, un artiste ou un auteur"></div>
-    <div id="matches"></div>
+    <div class="local"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10.5A7.5 7.5 0 1 1 3 10.5a7.5 7.5 0 1 1 15 0ZM16 16l5 5"/></svg><input type="search" id="findInput" maxlength="160" placeholder="Titre, artiste ou auteur" aria-label="Rechercher un titre, un artiste ou un auteur"></div>
+    <div class="uActions"><button class="btn btn-primary" id="universalGo" disabled>Rechercher partout</button><button class="textAction" id="universalManual">Ajouter un titre</button></div>
+    <p id="universalHelp" class="uMuted"></p>
+    <div id="matches"></div><div id="universalResults" hidden></div>
   </div>
 </div>
 <div class="overlay" id="addOverlay">
@@ -375,6 +411,9 @@
     <div class="settings-head"><h2>Sources et rappels</h2><button type="button" class="close-x" data-dismiss>×</button></div>
     <label class="calCheck"><input id="calAuto" type="checkbox">Actualiser automatiquement</label>
     <p>Au démarrage puis toutes les 12 h, MiWatchList consulte les identifiants des titres à voir, en cours ou en pause. Les dates d’origine peuvent différer de la sortie en France.</p>
+    <label class="calCheck"><input id="calReturns" type="checkbox">Surveiller aussi les nouvelles saisons de mes séries terminées</label>
+    <label class="calCheck"><input id="calTrack35" type="checkbox">Mettre à jour les saisons et les épisodes des fiches</label>
+    <p>Lors de l’actualisation, les compteurs peuvent augmenter. Tes épisodes vus et les compléments sont préservés.</p>
     <p id="calProviders"></p>
     <label for="calNotify">Rappels sur cet appareil</label>
     <select id="calNotify"><option value="off">Désactivés</option><option value="in">Dans MiWatchList</option><option value="system">Notification de l’appareil</option></select>
@@ -430,7 +469,7 @@
       <h3>Organiser l’accueil</h3>
       <p>Déplace les rubriques avec les flèches et masque celles que tu n’utilises pas.</p>
       <div id="homeOrder"></div>
-      <p>« Reprendre » apparaît quand tu as des titres en cours. Tu peux toujours les retrouver dans la bibliothèque.</p>
+      <p>« À suivre » réunit les titres en cours, les titres à jour et les sorties des sept prochains jours.</p>
       <button id="resetHome">Rétablir l’accueil par défaut</button>
       <span class="srProfile" role="status" id="orderStatus"></span>
     </div>
@@ -577,19 +616,32 @@
     </section>
     <div id="syncStatusText" role="status"></div>
     <button class="btn" id="syncNowBtn" hidden>Synchroniser maintenant</button>
-    <button class="textAction" id="authSignOutBtn" hidden>Se déconnecter</button>
+    <details class="block35" id="session35" hidden>
+      <summary>Session sur cet appareil</summary>
+      <p id="deviceExpiry35"></p>
+      <p>La déconnexion ferme cette session. La copie hors ligne reste dans ce profil de navigateur. Les sessions des autres appareils sont indépendantes.</p>
+      <button type="button" class="btn" id="reset35" hidden>Réinitialiser mon mot de passe</button>
+    </details>
+    <button class="textAction" id="authSignOutBtn" hidden>Se déconnecter de cet appareil</button>
   </div>
 </div>
     <div class="pref" id="appPane" hidden>
       <div class="appIdentity">
         <img src="./assets/icon-192.png" width="56" height="56" alt="">
-        <div><h3>MiWatchList</h3><p>Version <span id="appVersion">3.0</span> · <span id="appMode">Navigateur</span></p></div>
+        <div><h3>MiWatchList</h3><p>Version <span id="appVersion">4.0</span> · <span id="appMode">Navigateur</span></p></div>
       </div>
       <div id="appHealth">
         <div><span>Connexion</span><strong id="appNetwork"></strong></div>
         <div><span>Bibliothèque</span><strong id="appSync">Bibliothèque locale</strong></div>
         <div><span>Hors connexion</span><strong id="appReady">Préparation…</strong></div>
       </div>
+      <details id="diag35" class="block35">
+        <summary>Diagnostic</summary>
+        <div id="diagReport" aria-live="polite"></div>
+        <button class="btn" id="check35">Relancer le diagnostic</button>
+        <button class="btn" id="rules35" hidden>Exporter les règles pour mon compte</button>
+        <p id="rulesHelp35" hidden>Facultatif, pour une base dédiée à MiWatchList. Ces règles réservent les données à ton identifiant. Lis le guide avant de les publier.</p>
+      </details>
       <button class="btn btn-primary" id="installApp">Installer MiWatchList</button>
       <div id="installHelp" hidden>
         <p><b>Edge ou Chrome</b> · Clique sur l’icône d’installation dans la barre d’adresse ou ouvre le menu du navigateur et choisis l’installation de l’application.</p>
@@ -602,6 +654,9 @@
         <button class="btn" id="checkApp">Rechercher des mises à jour</button>
         <button class="btn btn-primary" id="applyApp" hidden>Mettre à jour maintenant</button>
         <details><summary>Historique des nouveautés</summary>
+          <p><b>4.0</b> · À suivre, sorties des sept prochains jours, synchronisation et confort tactile.</p>
+          <p><b>3.5</b> · Comparaison cloud par fiche, restauration individuelle, suivi des diffusions, menus rapides, grandes bibliothèques et diagnostic.</p>
+          <p><b>3.1</b> · Fiches cinéma, recherche globale, sélection Pour toi, calendrier des saisons et filtres avancés.</p>
           <p><b>3.0</b> · Comptes, connexion Google, préférences synchronisées et sauvegarde du profil.</p>
           <p><b>2.8</b> · Que regarder ce soir ? Choisis selon ton temps et tes abonnements en France.</p>
           <p><b>2.7</b> · Tendances TMDB et AniList sur l’accueil, suggestions personnalisées et mode hors connexion.</p>
@@ -631,13 +686,24 @@
   <div role="status"><strong>Nouvelle version disponible</strong><p id="updateCaption">MiWatchList est prête à être mise à jour.</p></div>
   <div class="appActions"><button id="updateLater" class="btn">Plus tard</button><button id="updateNow" class="btn btn-primary">Mettre à jour</button></div>
 </aside>
-<script src="pwa.js?v=3.0"></script>
-<script src="storage.js?v=3.0"></script>
-<script src="discovery.js?v=3.0"></script>
-<script src="tonight.js?v=3.0"></script>
-<script src="site-config.js?v=3.0"></script>
-<script src="accounts.js?v=3.0"></script>
-<script src="preferences.js?v=3.0"></script>
-<script src="app.js?v=3.0"></script>
+<script src="pwa.js?v=4.0"></script>
+<script src="storage.js?v=4.0"></script>
+<script src="discovery.js?v=4.0"></script>
+<script src="tonight.js?v=4.0"></script>
+<script src="site-config.js?v=4.0"></script>
+<script src="accounts.js?v=4.0"></script>
+<script src="preferences.js?v=4.0"></script>
+<script src="cinema.js?v=4.0"></script>
+<script src="universal.js?v=4.0"></script>
+<script src="taste.js?v=4.0"></script>
+<script src="library-tools.js?v=4.0"></script>
+<script src="catalog.js?v=4.0"></script>
+<script src="reconciliation.js?v=4.0"></script>
+<script src="tracking.js?v=4.0"></script>
+<script src="experience.js?v=4.0"></script>
+<script src="diagnostic.js?v=4.0"></script>
+<script src="calendar.js?v=4.0"></script>
+<script src="follow.js?v=4.0"></script>
+<script src="app.js?v=4.0"></script>
 </body>
 </html>

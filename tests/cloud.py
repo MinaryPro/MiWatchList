@@ -1,0 +1,87 @@
+from base import *
+from tempfile import TemporaryDirectory
+import shutil
+fixture=TemporaryDirectory()
+local=Path(fixture.name)
+for f in root.iterdir():
+ if f.is_file() and f.name!='site-config.js' and f.suffix in ('.html','.js','.css','.webmanifest'):shutil.copy2(f,local/f.name)
+shutil.copytree(root/'assets',local/'assets')
+(local/'site-config.js').write_text('window.MIWATCHLIST_SITE = null;')
+url=(local/'index.html').as_uri()
+
+import json,time,copy
+base=dict(title="Voyage",category="anime",source="anilist",externalId=27,totalEpisodes=16,episodesWatched=2,status="en_cours",notes="",userRating=4,dateAdded='2026-01-01T10:00:00Z',updatedAt='2026-02-01T12:00:00Z')
+cloud=dict(lastModified='2026-03-01T12:00:00.000Z',items=[base])
+mode='ok';requests=[];puts=[]
+def handle(r):
+ global cloud,mode
+ req=r.request
+ if '/users/demo/library.json' not in req.url:return r.abort()
+ tag='"'+str(len(puts)+1)+'"'
+ requests.append(req.method)
+ if req.method=='PUT':
+  if mode=='cut':return r.abort()
+  if mode=='stale':return r.fulfill(status=412,json={})
+  assert req.headers['if-match']==tag
+  cloud=req.post_data_json;puts.append(copy.deepcopy(cloud));tag='"'+str(len(puts)+1)+'"'
+ return r.fulfill(body=json.dumps(cloud),content_type="application/json",headers={'ETag':tag,'Access-Control-Expose-Headers':'ETag'})
+def device():
+ c=browser.new_context(viewport=dict(width=390,height=844),reduced_motion="reduce")
+ c.add_init_script('''if(location.protocol==="file:"){
+  localStorage.mw22_firebase_url="https://demo.firebaseio.com"; localStorage.mw22_firebase_apikey="demo";
+  localStorage.mw22_auth=JSON.stringify({uid:"demo",email:"sample@example.org",idToken:"testing",refreshToken:"test",verified:true,expiresAt:Date.now()+3600000})
+ }''')
+ c.route("http://**/*",lambda r:r.abort());c.route("https://**/*",handle);t=c.new_page();t.set_default_timeout(6500)
+ t.on("pageerror",lambda e:(print(e),errors.append(str(e))))
+ t.on("dialog",lambda d:d.accept())
+ t.goto(url);t.wait_for_function('document.querySelectorAll("#grid .card").length===1')
+ t.click('[data-view=library]:visible')
+ return t
+def edit(t,what):
+ t.click('#grid .card');t.fill('#notesArea',what);t.click('#saveItem');t.wait_for_selector('#detailOverlay.open',state='hidden')
+def sync(t):
+ if not t.is_visible('#refreshCloudBtn'):t.click('#moreActions')
+ t.click('#refreshCloudBtn')
+ t.wait_for_timeout(500)
+def wait(t):t.wait_for_timeout(500)
+a=device();b=device()
+edit(a,'Ma note');b.locator('#grid .advance').first.evaluate('b=>b.click()')
+sync(a)
+assert cloud['items'][0]['notes']=='Ma note',cloud
+sync(b)
+assert cloud['items'][0]['episodesWatched']==3 and cloud['items'][0]['notes']=='Ma note',cloud
+print("independent changes preserved",len(puts))
+sync(a)
+edit(a,'Mac');edit(b,'PC');sync(a);sync(b)
+assert b.is_visible('#cloudCompare')
+print(b.inner_text('#cloudCompare')[:240])
+b.keyboard.press('Escape');wait(b)
+assert cloud['items'][0]['notes']=='Mac'
+sync(b);b.locator('#cloudCompare input').first.check();b.click('#cloudCompare .btn-primary');wait(b)
+assert cloud['items'][0]['notes']=='PC'
+print('choice and cancellation OK')
+sync(a);edit(a,'Connexion perdue');mode='cut';sync(a)
+assert cloud['items'][0]['notes']=='PC'
+a.reload();a.wait_for_timeout(550);a.click('#grid .card');assert a.input_value('#notesArea')=='Connexion perdue'
+a.click('#saveItem');mode='ok';sync(a)
+assert cloud['items'][0]['notes']=='Connexion perdue'
+print("network interruption on PUT then reload and sync OK")
+edit(a,"Après conflit");mode='stale';sync(a)
+assert cloud['items'][0]['notes']=='Connexion perdue'
+mode='ok';sync(a);assert cloud['items'][0]['notes']=='Après conflit'
+print("conditional ETag 412 OK")
+sync(b);edit(b,'Garder');a.click('#grid .card');a.click('#deleteItem');wait(a);sync(a)
+assert not cloud['items']
+sync(b);assert 'Suppression' in b.inner_text('#cloudCompare')
+b.locator('#cloudCompare input').first.check();b.click('#cloudCompare .btn-primary');wait(b)
+assert cloud['items'][0]['notes']=='Garder'
+print('deletion conflict preserved')
+b.click('#settingsBtn');b.click('#appTab');b.click('#diag35 summary')
+b.wait_for_selector('#rules35')
+with b.expect_download() as dl:b.click('#rules35')
+data=json.loads(dl.value.path().read_text())
+for path in ['library','profile']:
+ for k in ['.read','.write']:assert "auth.uid === 'demo'" in data['rules']['users']['$uid'][path][k]
+assert not errors,errors
+print('rules export verified OK',len(puts))
+end();fixture.cleanup()

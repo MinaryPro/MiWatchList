@@ -18,7 +18,7 @@ function mwSite(session){
   localStorage.setItem("mw22_firebase_url",c.databaseURL);
   localStorage.setItem("mw22_firebase_apikey",c.apiKey);
   const providers=["tmdb","rawg","youtube"].filter(name=>Array.isArray(c.providers)&&c.providers.includes(name));
-  return {apiKey:c.apiKey,projectId:c.projectId,google:c.google===true,providers,
+  return {apiKey:c.apiKey,projectId:c.projectId,google:c.google===true,solo:c.solo===true,providers,
     endpoint:"https://europe-west1-"+c.projectId+".cloudfunctions.net/mwMedia"};
 }
 
@@ -59,7 +59,7 @@ function createMedia(site,session,ensureToken){
     }
     return result;
   }
-  return {access,save,managed,request,linkText};
+  return {access,save,managed,request:(url,opts)=>mwMeasureService(request,url,opts),linkText};
 }
 
 function createAccountPanel({$,site,media,session,save,ensureToken,authCall,authenticate,readFields,
@@ -124,12 +124,14 @@ function createAccountPanel({$,site,media,session,save,ensureToken,authCall,auth
     const google=!!user.providerUserInfo?.some(p=>p.providerId==="google.com");
     if(verified&&!before.verified&&!force)await ensureToken(true);
     if(session()?.uid!==before.uid)return;
-    save({...session(),verified,google});
+    const passwordLogin=!!user.providerUserInfo?.some(p=>p.providerId==="password");
+    save({...session(),verified,google,passwordLogin});
     paint();
     if(before.verified!==verified)servicesChanged();
     return verified;
   }
   function sign(mode){
+    if(site?.solo&&mode==="signUp")return;
     withBusy(async()=>{
       checkFields();
       const address=email(),password=$("authPasswordInput").value;
@@ -148,7 +150,11 @@ function createAccountPanel({$,site,media,session,save,ensureToken,authCall,auth
   }
   function paint(){
     const user=session();
+    $("authSignUpBtn").hidden=!!site?.solo;
     $("authLoggedIn").hidden=!user;
+    $("session35").hidden=!user;
+    $("deviceExpiry35").textContent=user?.expiresAt?"Renouvellement de la session vers "+new Date(user.expiresAt).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"})+".":"";
+    $("reset35").hidden=!user?.email||!user?.passwordLogin;
     $("authSignOutBtn").hidden=!user;
     $("authLoggedOut").hidden=!!user;
     $("syncNowBtn").hidden=!user;
@@ -277,6 +283,12 @@ function createAccountPanel({$,site,media,session,save,ensureToken,authCall,auth
     linkTimer=setTimeout(()=>resetLink(),120000);
   });
   $("linkGoogle").onclick=()=>useGoogle(true);
+  $("reset35").onclick=()=>withBusy(async()=>{
+    const address=session()?.email;
+    if(!address||!session()?.passwordLogin||!confirm("Envoyer un lien de réinitialisation à "+address+" ?"))return;
+    await authCall("sendOobCode",{requestType:"PASSWORD_RESET",email:address});
+    message("Consulte ta messagerie pour choisir un nouveau mot de passe.");
+  });
   $("authSignOutBtn").onclick=()=>{
     if(pending)return;
     if(hasPending()&&!confirm("Des changements restent à synchroniser sur cet appareil. Ils seront disponibles en te reconnectant au même compte. Continuer ?"))return;

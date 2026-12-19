@@ -1,12 +1,12 @@
 // Pour une nouvelle livraison, augmenter VERSION ici et dans index.html.
-const VERSION = '3.0';
+const VERSION = '4.0';
 const root = self.registration.scope;
 const prefix = 'miwatchlist:' + root + ':';
 const shell = prefix + 'app:' + VERSION;
 const covers = prefix + 'public-posters';
 const url = path => new URL(path, root).href;
-const files = ['index.html','app.js','site-config.js','accounts.js','preferences.js','tonight.js','discovery.js','style.css','storage.js','pwa.js','manifest.webmanifest',
-  'assets/affiches.js',
+const files = ['index.html','app.js','follow.js','catalog.js','reconciliation.js','tracking.js','experience.js','diagnostic.js','calendar.js','cinema.js','universal.js','taste.js','library-tools.js','site-config.js','accounts.js','preferences.js','tonight.js','discovery.js','style.css','storage.js','pwa.js','manifest.webmanifest',
+  // Les visuels encodés en double servent uniquement à l’export depuis le disque.
   'assets/aot.webp',
   'assets/arcane2.webp',
   'assets/bad.webp',
@@ -41,7 +41,14 @@ const directory = new Set(files);
 // addAll est atomique. Une livraison incomplète ne remplace pas le cache actif.
 async function installShell(){
   const cache=await caches.open(shell);
-  await cache.addAll(files.map(path=>new Request(path,{cache:'reload',credentials:'omit'})));
+  const config=url('site-config.js');
+  const previous=await caches.match(config);
+  await cache.addAll(files.filter(path=>path!==config).map(path=>new Request(path,{cache:'reload',credentials:'omit'})));
+  try{
+    const r=await fetch(config,{cache:"no-store",credentials:"omit",signal:AbortSignal.timeout(6000)});
+    if(!r.ok||!/javascript/i.test(r.headers.get("Content-Type")||""))throw Error();
+    await cache.put(config,r);
+  }catch{if(previous)await cache.put(config,previous);}
 }
 self.addEventListener('install', event=>event.waitUntil(installShell()));
 self.addEventListener('activate', event=>event.waitUntil((async()=>{

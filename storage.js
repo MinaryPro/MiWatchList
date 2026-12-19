@@ -2,7 +2,7 @@
 function createVault(profile){
   "use strict";
   let db, chain=Promise.resolve();
-  const api={items:[],bin:[],state:null,open,write,history,readSnapshot,legacy};
+  const api={items:[],bin:[],state:null,open,write,history,readSnapshot,readBase:()=>result(db.transaction("metadata").objectStore("metadata").get("syncBase")),legacy};
   function result(req){
     return new Promise((ok,fail)=>{
       req.onsuccess=()=>ok(req.result);
@@ -49,7 +49,7 @@ function createVault(profile){
     return task;
   }
   function commit({put=[],remove=[],forget=[],replace,names,reason,manual=false,remote=false,
-                   syncStamp,expected,init=false,drop,guard}){
+                   syncStamp,syncBase,expected,init=false,drop,guard}){
     return new Promise((resolve,reject)=>{
       const state=api.state;
       const changed=!!(put.length || remove.length || replace || names);
@@ -66,11 +66,16 @@ function createVault(profile){
         else copy.updatedAt=stamp;
         return copy;
       });
+      const singleIndex=put.length===1&&put[0].id!=null?api.items.findIndex(r=>r.id===put[0].id):-1;
       const keep=new Set(forget);
       let deleted=[];
       tx.oncomplete=()=>{
         if(replace)api.items=rows;
-        else if(put.length||remove.length){
+        else if(put.length===1&&!remove.length){
+          const copy=api.items.slice();
+          if(singleIndex<0)copy.push(rows[0]);else copy[singleIndex]=rows[0];
+          api.items=copy;
+        }else if(put.length||remove.length){
           const map=new Map(api.items.map(it=>[it.id,it]));
           remove.forEach(id=>map.delete(id));
           rows.forEach(it=>map.set(it.id,it));
@@ -93,7 +98,7 @@ function createVault(profile){
             saved.delete(drop);
             next.history=state.history.filter(h=>h.id!==drop);
           }
-          const snapshot=manual || (!init && changed && api.items.length && (reason || state.lastDay!==day));
+          const snapshot=manual || (!init && changed && (api.items.length||state.names.length) && (reason || state.lastDay!==day));
           if(snapshot){
             const entry={id:next.version,time:stamp,count:api.items.length,
                          label:reason || "Sauvegarde quotidienne"};
@@ -104,8 +109,9 @@ function createVault(profile){
             next.lastDay=day;
           }
           if(replace)store.clear();
+          const existing=put.length>1?new Set(api.items.map(it=>it.id)):null;
           for(const row of rows){
-            if(row.id!=null&&!api.items.some(it=>it.id===row.id))throw new Error("Cette fiche n’existe plus.");
+            if(row.id!=null&&(existing?!existing.has(row.id):singleIndex<0))throw new Error("Cette fiche n’existe plus.");
             const r=row.id==null?store.add(row):store.put(row);
             r.onsuccess=()=>{row.id=r.result;};
           }
@@ -117,11 +123,19 @@ function createVault(profile){
           forget.forEach(id=>trash.delete(id));
           if(changed){
             next.dirty=!remote;
-            const retired=new Set(remove.concat(rows.map(row=>row.id)));
-            const source=replace || api.items.filter(it=>!retired.has(it.id)).concat(rows);
+            let source=replace||rows;
+            if(!replace&&names){
+              const retired=new Set(remove.concat(rows.map(row=>row.id)));
+              source=api.items.filter(it=>!retired.has(it.id)).concat(rows);
+            }
             next.names=Array.from(new Set([...(names||state.names),...source.flatMap(it=>it.lists||[])]));
           }
           if(syncStamp!=null){next.lastSync=syncStamp;next.dirty=false;}
+          if(syncStamp!=null){
+            meta.put(syncBase||{stamp:syncStamp,items:replace||api.items,names:next.names},"syncBase");
+            next.baseStamp=syncStamp;
+            next.syncedAt=stamp;
+          }
           meta.put(next,"state");
         }catch(error){
           failure=error;
@@ -131,4 +145,47 @@ function createVault(profile){
     });
   }
   return api;
+}
+
+// Brouillon de secours en cas d’interruption de la transaction pendant la fermeture.
+function createRecovery35({key,read,write,getRows}){
+  let pending=null;
+  function stash(){
+    if(!pending)return;
+    try{
+      const data=JSON.stringify(pending);
+      if(data.length<1200000)localStorage.setItem(key,data);
+    }catch{}
+  }
+  function begin(row){
+    const token=crypto.randomUUID?.()||Date.now()+"-"+Math.random();
+    pending={row,token,time:Date.now()};
+    if(document.hidden)stash();
+    return token;
+  }
+  function done(token){
+    if(pending?.token===token)pending=null;
+    try{
+      if(JSON.parse(localStorage.getItem(key))?.token===token)localStorage.removeItem(key);
+    }catch{}
+  }
+  function discard(){if(pending)done(pending.token);}
+  async function recover(){
+    let data;
+    try{data=JSON.parse(localStorage.getItem(key));}catch{return;}
+    if(!data?.row||!data.token)return;
+    const live=getRows().find(x=>x.id===data.row.id&&mwIdentity(x)===mwIdentity(data.row));
+    if(!live||Date.now()-data.time>7*86400000){done(data.token);return;}
+    const same=(a,b)=>JSON.stringify({...a,updatedAt:null})===JSON.stringify({...b,updatedAt:null});
+    if(same(live,data.row)){done(data.token);return;}
+    let row;
+    try{[row]=read(JSON.stringify([data.row]));}catch{done(data.token);return;}
+    if(confirm("La dernière sauvegarde de « "+live.title+" » a été interrompue. Restaurer le brouillon du "+new Date(data.time).toLocaleString("fr-FR")+" ? Une copie de la version actuelle sera conservée. Annuler écarte le brouillon.")){
+      await write({put:[{...row,id:live.id}],reason:"Avant récupération du brouillon",guard:rows=>{
+        if(!rows.includes(live))throw Error("La fiche a changé. Recharge avant de récupérer le brouillon.");
+      }});
+    }
+    done(data.token);
+  }
+  return {begin,done,stash,recover,discard};
 }

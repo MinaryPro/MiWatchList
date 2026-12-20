@@ -1,7 +1,7 @@
 "use strict";
 // Les préférences sont calculées dans l’onglet. Seuls les identifiants des titres sources
 // sont utilisés par les requêtes de similarité, comme lors de l’ouverture d’une fiche.
-function createTaste({items,keyOf,fold,similar,allowed,visible,active,redraw}){
+function createTaste({items,keyOf,fold,recommendations,similar,allowed,visible,active,redraw}){
   const translations={drama:"drame",comedy:"comedie",scifi:"sciencefiction",fantasy:"fantastique",adventure:"aventure",mystery:"mystere",horror:"horreur",crime:"policier"};
   const genre=s=>translations[fold(s)]||fold(s);
   const related=new Map();
@@ -9,9 +9,8 @@ function createTaste({items,keyOf,fold,similar,allowed,visible,active,redraw}){
   function learn(){
     if(previous===items())return model;
     previous=items();
-    const weights=new Map(),types=new Map(),library=new Set(),titles=new Set(),sources=[];
+    const weights=new Map(),types=new Map(),sources=[];
     for(const it of previous){
-      library.add(keyOf(it));titles.add(it.category+":"+fold(it.title)+"|"+(it.year||""));
       if(!visible(it.category))continue;
       const note=Number(it.userRating)||0;
       const score=(it.favorite?6:0)+(note?(note-5.8)*1.3:0)+({termine:1.6,en_cours:1.4,abandonne:-4,pause:.2}[it.status]||0);
@@ -26,7 +25,7 @@ function createTaste({items,keyOf,fold,similar,allowed,visible,active,redraw}){
       }
     }
     sources.sort((a,b)=>b.score-a.score||Date.parse(b.it.updatedAt||b.it.dateAdded)-Date.parse(a.it.updatedAt||a.it.dateAdded));
-    model={weights,types,library,titles,sources};return model;
+    model={weights,types,sources};return model;
   }
   function seeds(){
     const choices=learn().sources.filter(e=>allowed(e.it)).slice(0,12);
@@ -37,15 +36,14 @@ function createTaste({items,keyOf,fold,similar,allowed,visible,active,redraw}){
     return b?[a,b.it]:[a];
   }
   function menu(base){
-    const {weights,types,library,titles}=learn();
-    const pool=new Map(),names=new Set();
+    const {weights,types}=learn();
+    const pool=new Map(),names=recommendationIndex(fold);
     function include(r,anchor){
       if(!r?.title||!visible(r.category))return;
-      const title=r.category+":"+fold(r.title)+"|"+(r.year||""),id=keyOf(r);
-      if(library.has(id)||titles.has(title))return;
-      if(pool.has(id)){if(anchor)pool.get(id).anchor=anchor;return;}
-      if(names.has(title)||!r.poster&&!r.key)return;
-      names.add(title);pool.set(id,{r,anchor});
+      if(recommendations.known(r)||!r.poster&&!r.key)return;
+      const duplicate=names.find(r);
+      if(duplicate){if(anchor)pool.get(duplicate).anchor=anchor;return;}
+      names.add(r);pool.set(r,{r,anchor});
     }
     base.forEach(x=>include(x));
     for(const it of seeds()){

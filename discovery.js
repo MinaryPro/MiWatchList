@@ -1,6 +1,6 @@
 "use strict";
 /* Flux publics de l’accueil. Les notes et favoris ne quittent pas le navigateur. */
-function createDiscovery({fetch,catalog,features,fold,keyOf,readKey,items,mode,onChange,onStatus}){
+function createDiscovery({fetch,catalog,features,fold,recommendations,readKey,items,mode,onChange,onStatus}){
   const categories=["film","serie","anime"];
   const fallback=features.map(([id,art])=>({...catalog.find(r=>r.key===id),art}));
   const genres={12:"Aventure",14:"Fantastique",16:"Animation",18:"Drame",27:"Horreur",28:"Action",35:"Comédie",36:"Histoire",37:"Western",53:"Thriller",80:"Policier",99:"Documentaire",878:"Science-fiction",9648:"Mystère",10402:"Musique",10749:"Romance",10751:"Famille",10752:"Guerre",10759:"Action",10762:"Jeunesse",10763:"Actualités",10764:"Téléréalité",10765:"Science-fiction",10766:"Feuilleton",10767:"Talk-show",10768:"Guerre",10770:"Téléfilm"};
@@ -28,6 +28,7 @@ function createDiscovery({fetch,catalog,features,fold,keyOf,readKey,items,mode,o
     const rating=anime?raw.averageScore/10:raw.vote_average;
     return {
       category:kind,source:anime?"anilist":"tmdb",externalId:raw.id,
+      aliases:(anime?[raw.title.romaji,raw.title.native,raw.title.english]:[raw.original_title,raw.original_name]).map(t=>text(t)).filter(Boolean),
       key:"live-"+kind+"-"+raw.id,title,year:/^\d{4}$/.test(year)?year:"",
       genres:labels,overview:text(anime?raw.description:raw.overview,1800),
       poster,banner:anime?image(raw.bannerImage):tmdbArt(raw.backdrop_path,"w1280"),
@@ -69,8 +70,8 @@ function createDiscovery({fetch,catalog,features,fold,keyOf,readKey,items,mode,o
       const raw=anime?data?.data?.Page?.media:data?.results;
       if(!Array.isArray(raw)||data.errors)throw Error("data");
       const rows=raw.filter(r=>parse(r,kind)).slice(0,20).map(r=>{
-        const {id,title,name,coverImage,bannerImage,description,genres,episodes,duration,averageScore,startDate,release_date,first_air_date,poster_path,backdrop_path,genre_ids,vote_average,overview}=r;
-        return {id,title,name,coverImage,bannerImage,description:text(description,1800),genres,episodes,duration,averageScore,startDate,release_date,first_air_date,poster_path,backdrop_path,genre_ids,vote_average,overview:text(overview,1800)};
+        const {id,title,name,original_name,original_title,coverImage,bannerImage,description,genres,episodes,duration,averageScore,startDate,release_date,first_air_date,poster_path,backdrop_path,genre_ids,vote_average,overview}=r;
+        return {id,title,name,original_name,original_title,coverImage,bannerImage,description:text(description,1800),genres,episodes,duration,averageScore,startDate,release_date,first_air_date,poster_path,backdrop_path,genre_ids,vote_average,overview:text(overview,1800)};
       });
       if(!rows.length)throw Error("empty");
       return {time:Date.now(),rows};
@@ -81,19 +82,18 @@ function createDiscovery({fetch,catalog,features,fold,keyOf,readKey,items,mode,o
   }
   function choose(){
     const data=categories.map(kind=>included(kind)&&memory[kind]?.results);
-    if(!data.some(Boolean))return {slides:fallback,picks:catalog};
-    const saved=new Set(),titles=new Set(),affinity=new Map();
+    const {known,eligible,unique}=recommendations;
+    const fresh=r=>!known(r);
+    const allowed=r=>mode()!=="taste"||eligible(r);
+    if(!data.some(Boolean))return {slides:fallback.filter(allowed),picks:unique(catalog.filter(fresh))};
+    const affinity=new Map();
     const genre=g=>fold(fr[g]||g);
-    const titleKey=r=>fold(r.title)+"|"+(r.year||"");
     for(const it of items()){
-      saved.add(keyOf(it));titles.add(titleKey(it));
       if(mode()!=="taste"||!Array.isArray(it.genres))continue;
       const weight=(it.favorite?5:0)+(it.userRating>=8?3:it.userRating>0&&it.userRating<=4?-3:0)+(it.status==="termine"?1:it.status==="abandonne"?-2:0);
       if(weight)for(const g of it.genres)affinity.set(genre(g),(affinity.get(genre(g))||0)+weight);
     }
-    const seen=r=>saved.has(keyOf(r))||titles.has(titleKey(r));
     const score=r=>r.genres.reduce((n,g)=>n+(affinity.get(genre(g))||0),0)/Math.max(1,r.genres.length);
-    const unique=new Set();
     function interleave(groups){
       const result=[];
       for(let i=0;i<Math.max(...groups.map(a=>a.length));i++)for(const g of groups)if(g[i])result.push(g[i]);
@@ -101,33 +101,25 @@ function createDiscovery({fetch,catalog,features,fold,keyOf,readKey,items,mode,o
     }
     const pools=categories.map((kind,i)=>{
       const supplied=data[i]||catalog.filter(r=>r.category===kind);
-      const cleaned=supplied.filter(r=>{
-        const k=titleKey(r);if(unique.has(k))return false;
-        unique.add(k);return true;
-      });
-      const fresh=cleaned.filter(r=>!seen(r));
-      const pool=fresh.length?fresh:cleaned;
-      return pool.sort((a,b)=>score(b)-score(a));
+      return unique(supplied.filter(allowed)).sort((a,b)=>score(b)-score(a));
     });
     const first=interleave(pools.map(p=>{
       const wide=p.filter(r=>r.banner);
       return wide.length?wide:p.filter(r=>r.live);
     }));
-    const slides=first.slice(0,5);
+    const slides=first.filter(fresh).slice(0,5);
     // Garder les visuels larges de la sélection intégrée si un flux n’a pas de bandeau.
     if(!data[0]&&!data[1]&&slides.length>2)slides.length=2;
-    const used=new Set(slides.map(titleKey));
-    for(const r of [...fallback.filter(r=>!seen(r)),...fallback]){
-      if(slides.length>=5)break;
-      if(!used.has(titleKey(r))){slides.push(r);used.add(titleKey(r));}
-    }
-    const groups=pools.map(pool=>{
-      const rest=pool.filter(r=>!used.has(titleKey(r)));
+    const banners=unique([...slides,...fallback.filter(fresh),...first,...fallback.filter(allowed)]).slice(0,5);
+    const used=recommendationIndex(fold,banners);
+    const groups=pools.map(group=>{
+      const pool=group.filter(fresh);
+      const rest=pool.filter(r=>!used.find(r));
       const candidates=rest.length>=3?rest:pool;
       return candidates.slice(0,12);
     });
     const picks=interleave(groups);
-    return {slides,picks:picks.length?picks:catalog};
+    return {slides:banners,picks:picks.length?picks:unique(catalog.filter(fresh))};
   }
   let generation=0,loading=false,controllers=[],failures=[],lastSignature="",lastMode="",lastKey="";
   function publish(force=false){

@@ -1,14 +1,22 @@
-# MiWatchList 4.0
+# MiWatchList 4.0.1
 
 ## Mise à jour de ton site GitHub Pages
 
 1. Dans MiWatchList, ouvre Réglages → Général → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
-2. Télécharge et décompresse MiWatchList-v4.0-GitHub.zip. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
+2. Télécharge et décompresse le code de la version 4.0.1. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
 3. Dans le dossier GitHub où se trouve déjà index.html, choisis « Add file » puis « Upload files ». Glisse le contenu décompressé, y compris le dossier assets, en conservant son arborescence. Laisse les fichiers existants en place et valide l’ensemble en un seul commit. Garde la même adresse GitHub Pages et le même projet Firebase.
 4. Après le déploiement, ouvre MiWatchList en ligne puis Réglages → App → Rechercher des mises à jour. Choisis « Mettre à jour ». Au besoin, ferme toutes les fenêtres et tous les onglets MiWatchList après téléchargement, puis rouvre l’application.
-5. Vérifie que le numéro 4.0 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
+5. Vérifie que le numéro 4.0.1 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
 
 Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton compte, l’adresse du site et la présence de site-config.js à côté de index.html. Évite de remplacer les données avant d’avoir identifié la cause.
+
+## Recommandations en 4.0.1
+
+« À découvrir », y compris « Pour toi », exclut tous les titres de ta bibliothèque, même hors connexion. Si la sélection est épuisée, la rubrique peut rester vide.
+
+Dans **Mon profil → Accueil**, coche **Inclure les titres déjà vus** puis enregistre pour autoriser les titres terminés dans « Ce soir », les suggestions similaires et « À la une » en mode « Pour moi ». Les titres abandonnés restent exclus de ces recommandations. Ce réglage est désactivé par défaut et reste propre à chaque compte sur ce navigateur. Les tendances générales de « À la une » restent indépendantes de cette préférence.
+
+La comparaison utilise les identifiants par service et par catégorie. À défaut, elle compare les titres normalisés et les variantes disponibles en tenant compte des années connues. Sans référence commune ni variante de titre partagée, certaines traductions peuvent rester indétectables. Le filtrage utilise les données déjà disponibles sur l’appareil.
 
 ## Nouveautés de la version 4.0
 
@@ -22,7 +30,7 @@ Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton
 
 ### Garder son suivi sur plusieurs appareils
 
-Ouvre d’abord la version 4.0 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
+Ouvre d’abord la version 4.0.1 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
 
 - **Cloud** — L’application conserve une copie locale du dernier état commun. Si la bibliothèque a changé des deux côtés, utilise « Comparer » dans la notification ou Réglages → Cloud → Synchroniser maintenant. Les notes et la progression peuvent se combiner. Si deux valeurs d’un même groupe divergent, choisis « Cet appareil » ou « Cloud » pour chaque différence. Statut, saisons et compteurs forment un groupe pour garder un suivi cohérent.
 - **Suppressions** — Une suppression d’un côté et une modification de l’autre demandent un choix. Une suppression face à une fiche inchangée est reprise dans la fusion. Sans copie commune, les fiches présentes d’un seul côté sont conservées. Si deux fiches partagent le même identifiant de synchronisation, la comparaison s’arrête pour éviter d’en écraser une. Vérifie les doublons.
@@ -95,7 +103,7 @@ Les exports historiques, les sauvegardes automatiques de titres et l’import pa
 
 Depuis l’accueil, clique sur « Que regarder ce soir ? ». Tu peux déplacer ou masquer cette rubrique dans Mon profil → Accueil. Dans la bibliothèque, l’icône de lune ouvre la même sélection limitée à tes titres. Sur les petits écrans, ouvre d’abord le menu à trois points.
 
-Choisis où chercher, le format, la durée maximale et éventuellement un abonnement. La sélection propose jusqu’à trois idées. Ouvre une fiche pour consulter le résumé et suivre le titre, ou utilise « Choisis pour moi » pour tirer au sort une idée parmi celles affichées. « Autres idées » poursuit la recherche. Les titres terminés, abandonnés et les séries déjà à jour sont écartés. Le classement tient compte des favoris, des genres, des notes et de la progression.
+Choisis où chercher, le format, la durée maximale et éventuellement un abonnement. La sélection propose jusqu’à trois idées. Ouvre une fiche pour consulter le résumé et suivre le titre, ou utilise « Choisis pour moi » pour tirer au sort une idée parmi celles affichées. « Autres idées » poursuit la recherche. Par défaut, les titres terminés, abandonnés et les séries déjà à jour sont écartés. Le classement tient compte des favoris, des genres, des notes et de la progression.
 
 La limite de temps porte sur le film ou un épisode, selon la fiche. Une série peut avoir des épisodes de durées différentes. Avec une limite active, les durées inconnues ne sont pas retenues. Tu peux saisir ou rectifier la durée dans une fiche de la bibliothèque. Les durées manquantes peuvent être recherchées sur AniList ou TMDB lorsque tu filtres les résultats.
 
@@ -109,7 +117,7 @@ Dans une fiche compatible, clique sur « Où regarder en France ? » pour distin
 
 Au premier affichage de l’accueil, MiWatchList affiche immédiatement la sélection intégrée, puis consulte les tendances publiques. L’application interroge AniList pour les animés sans clé personnelle. Pour les films et séries de la semaine, utilise le service TMDB partagé avec un compte vérifié ou ajoute une clé personnelle dans les réglages. La clé personnelle reste dans ton navigateur et sert aux requêtes adressées à TMDB. Garde-la privée.
 
-Les visuels de « À la une » mettent en avant jusqu’à cinq titres. « À découvrir » privilégie les autres titres, en alternant les catégories et en donnant la priorité à ceux qui ne sont pas dans ta bibliothèque. La sélection peut rester identique si les tendances n’ont pas changé. Les résumés TMDB sont demandés en français. Les textes AniList peuvent être en anglais.
+Les visuels de « À la une » mettent en avant jusqu’à cinq titres. « À découvrir » privilégie les autres titres, en alternant les catégories et en excluant ceux de ta bibliothèque. La sélection peut rester identique si les tendances n’ont pas changé. Les résumés TMDB sont demandés en français. Les textes AniList peuvent être en anglais.
 
 La flèche circulaire à droite de « À découvrir » relance les deux sélections. MiWatchList conserve les résultats publics dans le navigateur pendant six heures avant de les demander de nouveau lorsque l’accueil est consulté. Si un service échoue, l’application réutilise ses derniers résultats disponibles ou la sélection intégrée. Sans accès TMDB, les films et séries restent issus de la sélection intégrée. Hors ligne, les deux rubriques utilisent les titres et affiches fournis avec l’application.
 

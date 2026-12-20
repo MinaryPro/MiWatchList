@@ -1,11 +1,11 @@
 // Pour une nouvelle livraison, augmenter VERSION ici et dans index.html.
-const VERSION = '4.0';
+const VERSION = '4.0.1';
 const root = self.registration.scope;
 const prefix = 'miwatchlist:' + root + ':';
 const shell = prefix + 'app:' + VERSION;
 const covers = prefix + 'public-posters';
 const url = path => new URL(path, root).href;
-const files = ['index.html','app.js','follow.js','catalog.js','reconciliation.js','tracking.js','experience.js','diagnostic.js','calendar.js','cinema.js','universal.js','taste.js','library-tools.js','site-config.js','accounts.js','preferences.js','tonight.js','discovery.js','style.css','storage.js','pwa.js','manifest.webmanifest',
+const files = ['index.html','app.js','follow.js','catalog.js','reconciliation.js','tracking.js','experience.js','diagnostic.js','calendar.js','cinema.js','universal.js','taste.js','library-tools.js','site-config.js','accounts.js','preferences.js','tonight.js','recommendations.js','discovery.js','style.css','storage.js','pwa.js','manifest.webmanifest',
   // Les visuels encodés en double servent uniquement à l’export depuis le disque.
   'assets/aot.webp',
   'assets/arcane2.webp',

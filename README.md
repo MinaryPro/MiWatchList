@@ -1,14 +1,20 @@
-# MiWatchList 4.0.2
+# MiWatchList 4.0.3
 
 ## Mise à jour de ton site GitHub Pages
 
 1. Dans MiWatchList, ouvre Réglages → Général → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
-2. Télécharge et décompresse le code de la version 4.0.2. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
+2. Télécharge et décompresse le code de la version 4.0.3. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
 3. Dans le dossier GitHub où se trouve déjà index.html, choisis « Add file » puis « Upload files ». Glisse le contenu décompressé, y compris le dossier assets, en conservant son arborescence. Laisse les fichiers existants en place et valide l’ensemble en un seul commit. Garde la même adresse GitHub Pages et le même projet Firebase.
 4. Après le déploiement, ouvre MiWatchList en ligne puis Réglages → App → Rechercher des mises à jour. Choisis « Mettre à jour ». Au besoin, ferme toutes les fenêtres et tous les onglets MiWatchList après téléchargement, puis rouvre l’application.
-5. Vérifie que le numéro 4.0.2 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
+5. Vérifie que le numéro 4.0.3 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
 
 Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton compte, l’adresse du site et la présence de site-config.js à côté de index.html. Évite de remplacer les données avant d’avoir identifié la cause.
+
+## Synchronisation en 4.0.3
+
+La lecture demande la version Firebase (ETag). L’envoi utilise uniquement la condition If-Match, sans demander un deuxième ETag ni une réponse silencieuse. La réponse peut donc contenir la bibliothèque envoyée. Si la version manque, l’application suspend l’envoi. En cas de conflit, aucun envoi forcé ne remplace la version distante.
+
+Si des modifications sont en attente sur plusieurs appareils, exporte une copie privée sur chacun avant la mise à jour. Synchronise un appareil à la fois et vérifie les différences avant de valider une fusion. Si une erreur persiste, copie le diagnostic avant de fermer l’application.
 
 ## Diagnostic des envois en 4.0.2
 
@@ -38,7 +44,7 @@ La comparaison utilise les identifiants par service et par catégorie. À défau
 
 ### Garder son suivi sur plusieurs appareils
 
-Ouvre d’abord la version 4.0.2 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
+Ouvre d’abord la version 4.0.3 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
 
 - **Cloud** — L’application conserve une copie locale du dernier état commun. Si la bibliothèque a changé des deux côtés, utilise « Comparer » dans la notification ou Réglages → Cloud → Synchroniser maintenant. Les notes et la progression peuvent se combiner. Si deux valeurs d’un même groupe divergent, choisis « Cet appareil » ou « Cloud » pour chaque différence. Statut, saisons et compteurs forment un groupe pour garder un suivi cohérent.
 - **Suppressions** — Une suppression d’un côté et une modification de l’autre demandent un choix. Une suppression face à une fiche inchangée est reprise dans la fusion. Sans copie commune, les fiches présentes d’un seul côté sont conservées. Si deux fiches partagent le même identifiant de synchronisation, la comparaison s’arrête pour éviter d’en écraser une. Vérifie les doublons.

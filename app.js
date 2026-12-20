@@ -300,8 +300,9 @@
       const body=JSON.stringify({items,names:vault.state.names,lastModified});
       let put;
       try{
-        put=await fetch(url+"&print=silent",{method:"PUT",signal:AbortSignal.timeout(30000),
-          headers:{"Content-Type":"application/json","if-match":etag,"X-Firebase-ETag":"true"},body});
+        // Demander la version sur le GET uniquement. Le PUT reste conditionnel.
+        put=await fetch(url,{method:"PUT",signal:AbortSignal.timeout(30000),
+          headers:{"Content-Type":"application/json","if-match":etag},body});
       }catch(err){
         health35.upload(null,body,err.name==="TimeoutError"?"Délai dépassé":"Connexion interrompue");
         throw err;

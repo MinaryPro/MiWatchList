@@ -19,13 +19,20 @@ def handle(r):
  if '/users/demo/library.json' not in req.url:return r.abort()
  tag='"'+str(len(puts)+1)+'"'
  requests.append(req.method)
+ if req.method=='GET':
+  assert req.headers.get('x-firebase-etag')=='true'
+  if mode=='missing':return r.fulfill(json=cloud)
  if req.method=='PUT':
+  assert req.headers.get('if-match')==tag
+  assert 'x-firebase-etag' not in req.headers
+  assert 'print=' not in req.url
+  if mode=='etag400':return r.fulfill(status=400,json={'error':'ETag request rejected'})
   if mode=='bad':return r.fulfill(status=400,json={'error':'Invalid key in /users/demo/private?auth=testing'})
   if mode=='unknown':return r.fulfill(status=400,body='private')
   if mode=='cut':return r.abort()
   if mode=='stale':return r.fulfill(status=412,json={})
-  assert req.headers['if-match']==tag
-  cloud=req.post_data_json;puts.append(copy.deepcopy(cloud));tag='"'+str(len(puts)+1)+'"'
+  cloud=req.post_data_json;puts.append(copy.deepcopy(cloud))
+  return r.fulfill(json=cloud)  # PUT réussi sans nouvel ETag
  return r.fulfill(body=json.dumps(cloud),content_type="application/json",headers={'ETag':tag,'Access-Control-Expose-Headers':'ETag'})
 def device():
  c=browser.new_context(viewport=dict(width=390,height=844),reduced_motion="reduce")
@@ -68,7 +75,18 @@ a.reload();a.wait_for_timeout(550);a.click('#grid .card');assert a.input_value('
 a.click('#saveItem');mode='ok';sync(a)
 assert cloud['items'][0]['notes']=='Connexion perdue'
 print("network interruption on PUT then reload and sync OK")
-edit(a,"Après conflit");mode='stale';sync(a)
+edit(a,"Après conflit")
+mode='missing'
+before=requests.count('PUT')
+sync(a)
+assert requests.count('PUT')==before
+assert cloud['items'][0]['notes']=='Connexion perdue'
+mode='etag400'
+sync(a)
+assert requests.count('PUT')==before+1
+assert cloud['items'][0]['notes']=='Connexion perdue'
+print("ETag absent ou refusé, aucun écrasement OK")
+mode='stale';sync(a)
 assert cloud['items'][0]['notes']=='Connexion perdue'
 mode='ok';sync(a);assert cloud['items'][0]['notes']=='Après conflit'
 print("conditional ETag 412 OK")

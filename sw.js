@@ -1,5 +1,5 @@
 // Pour une nouvelle livraison, augmenter VERSION ici et dans index.html.
-const VERSION = '4.0.2';
+const VERSION = '4.0.3';
 const root = self.registration.scope;
 const prefix = 'miwatchlist:' + root + ':';
 const shell = prefix + 'app:' + VERSION;

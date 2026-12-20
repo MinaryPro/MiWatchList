@@ -297,10 +297,27 @@
       if(!payload && vault.state.lastSync && (!manual||!confirm("Sauvegarde absente du cloud. Envoyer la collection locale ?")))throw new Error("Envoi suspendu. Vérifie ta base Firebase.");
       const version=vault.state.version;
       const lastModified=new Date(Math.max(Date.now(),(Date.parse(remoteStamp)||0)+1)).toISOString();
-      const put=await fetch(url+"&print=silent",{method:"PUT",signal:AbortSignal.timeout(30000),headers:{"Content-Type":"application/json","if-match":etag,"X-Firebase-ETag":"true"},
-        body:JSON.stringify({items,names:vault.state.names,lastModified})});
+      const body=JSON.stringify({items,names:vault.state.names,lastModified});
+      let put;
+      try{
+        put=await fetch(url+"&print=silent",{method:"PUT",signal:AbortSignal.timeout(30000),
+          headers:{"Content-Type":"application/json","if-match":etag,"X-Firebase-ETag":"true"},body});
+      }catch(err){
+        health35.upload(null,body,err.name==="TimeoutError"?"Délai dépassé":"Connexion interrompue");
+        throw err;
+      }
       verified40=null;
-      if(!put.ok)throw new Error(put.status===412?"Le cloud a changé. Relance la fusion.":"Échec de l’envoi ("+put.status+")");
+      if(!put.ok){
+        // Une réponse 412 peut contenir toute la collection distante.
+        let reason="";
+        if(put.status===400){
+          try{reason=mwUploadReason((await put.json())?.error);}catch{}
+        }
+        health35.upload(put.status,body,reason);
+        if(put.status===412)throw new Error("Le cloud a changé. Relance la fusion.");
+        throw new Error("Échec de l’envoi ("+put.status+"). Voir Réglages → App → Diagnostic.");
+      }
+      health35.upload(put.status);
       const newTag=put.headers.get("ETag");
       if(newTag&&newTag!==etag)verified40={stamp:lastModified,etag:newTag};
       if(version===vault.state.version)await write({syncStamp:lastModified,remote:true,expected:version});

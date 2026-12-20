@@ -1,14 +1,22 @@
-# MiWatchList 4.0.1
+# MiWatchList 4.0.2
 
 ## Mise à jour de ton site GitHub Pages
 
 1. Dans MiWatchList, ouvre Réglages → Général → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
-2. Télécharge et décompresse le code de la version 4.0.1. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
+2. Télécharge et décompresse le code de la version 4.0.2. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
 3. Dans le dossier GitHub où se trouve déjà index.html, choisis « Add file » puis « Upload files ». Glisse le contenu décompressé, y compris le dossier assets, en conservant son arborescence. Laisse les fichiers existants en place et valide l’ensemble en un seul commit. Garde la même adresse GitHub Pages et le même projet Firebase.
 4. Après le déploiement, ouvre MiWatchList en ligne puis Réglages → App → Rechercher des mises à jour. Choisis « Mettre à jour ». Au besoin, ferme toutes les fenêtres et tous les onglets MiWatchList après téléchargement, puis rouvre l’application.
-5. Vérifie que le numéro 4.0.1 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
+5. Vérifie que le numéro 4.0.2 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
 
 Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton compte, l’adresse du site et la présence de site-config.js à côté de index.html. Évite de remplacer les données avant d’avoir identifié la cause.
+
+## Diagnostic des envois en 4.0.2
+
+Avant une intervention, exporte une sauvegarde JSON sur chaque appareil ayant des modifications en attente. Garde ces fichiers privés.
+
+Après un échec, ouvre Réglages → App → Diagnostic dans la même fenêtre. Choisis « Copier le diagnostic d’envoi ». Si la copie automatique est indisponible, sélectionne le résumé sous « Envoi vers Firebase ». Ne partage ni la sauvegarde, ni les règles du compte, ni une capture du reste du diagnostic.
+
+Le résumé décrit le dernier envoi de bibliothèque de cette session. Il contient la version, le mode d’ouverture, l’heure UTC, le statut HTTP, une catégorie prédéfinie et, en cas d’échec, la taille du JSON si disponible. Une erreur 400 non reconnue reste indéterminée. Le texte brut du serveur est exclu. Le résumé disparaît au rechargement. Une simple lecture du cloud ne constitue pas un envoi. Le diagnostic ne déclenche aucune requête supplémentaire.
 
 ## Recommandations en 4.0.1
 
@@ -30,7 +38,7 @@ La comparaison utilise les identifiants par service et par catégorie. À défau
 
 ### Garder son suivi sur plusieurs appareils
 
-Ouvre d’abord la version 4.0.1 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
+Ouvre d’abord la version 4.0.2 sur ton appareil principal connecté. Vérifie le compte, le nombre de titres et la dernière synchronisation. Ferme les autres onglets de l’ancienne version. Avant de modifier quoi que ce soit sur un autre appareil, mets-le à jour et laisse-le aussi se synchroniser. Un ancien appareil peut encore utiliser le comportement de la version précédente.
 
 - **Cloud** — L’application conserve une copie locale du dernier état commun. Si la bibliothèque a changé des deux côtés, utilise « Comparer » dans la notification ou Réglages → Cloud → Synchroniser maintenant. Les notes et la progression peuvent se combiner. Si deux valeurs d’un même groupe divergent, choisis « Cet appareil » ou « Cloud » pour chaque différence. Statut, saisons et compteurs forment un groupe pour garder un suivi cohérent.
 - **Suppressions** — Une suppression d’un côté et une modification de l’autre demandent un choix. Une suppression face à une fiche inchangée est reprise dans la fusion. Sans copie commune, les fiches présentes d’un seul côté sont conservées. Si deux fiches partagent le même identifiant de synchronisation, la comparaison s’arrête pour éviter d’en écraser une. Vérifie les doublons.

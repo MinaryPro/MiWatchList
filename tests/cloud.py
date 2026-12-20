@@ -20,6 +20,8 @@ def handle(r):
  tag='"'+str(len(puts)+1)+'"'
  requests.append(req.method)
  if req.method=='PUT':
+  if mode=='bad':return r.fulfill(status=400,json={'error':'Invalid key in /users/demo/private?auth=testing'})
+  if mode=='unknown':return r.fulfill(status=400,body='private')
   if mode=='cut':return r.abort()
   if mode=='stale':return r.fulfill(status=412,json={})
   assert req.headers['if-match']==tag
@@ -70,6 +72,32 @@ edit(a,"Après conflit");mode='stale';sync(a)
 assert cloud['items'][0]['notes']=='Connexion perdue'
 mode='ok';sync(a);assert cloud['items'][0]['notes']=='Après conflit'
 print("conditional ETag 412 OK")
+# Échec d’envoi sur deux formats mobiles. La réponse brute reste privée.
+for width, failure, label in [(390,'bad','Clé ou chemin invalide'),(820,'unknown','Motif non identifié')]:
+ a.set_viewport_size(dict(width=width,height=900))
+ a.evaluate("Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.copied=text}})")
+ mode=failure
+ edit(a,'Note confidentielle')
+ sync(a)
+ assert cloud['items'][0]['notes']=='Après conflit'
+ before=len(requests)
+ a.click('#settingsBtn');a.click('#appTab')
+ if not a.locator('#diag35').evaluate('e=>e.open'):a.click('#diag35 summary')
+ a.click('#copyUpload')
+ report=a.evaluate('window.copied')
+ assert 'HTTP 400' in report and label in report and 'octets' in report,report
+ assert not any(word in report for word in ('demo','private','testing','Voyage','confidentielle','auth='))
+ assert a.evaluate("document.body.scrollWidth <= innerWidth")
+ assert len(requests)==before
+ a.keyboard.press('Escape')
+ a.click('#grid .card');assert a.input_value('#notesArea')=='Note confidentielle'
+ a.click('#saveItem')
+ mode='ok'
+ sync(a)
+ assert cloud['items'][0]['notes']=='Note confidentielle'
+ assert 'Envoi accepté' in a.text_content('#uploadReport')
+ edit(a,'Après conflit');sync(a)
+print('HTTP 400, confidentialité, reprise et copie sans requête OK')
 sync(b);edit(b,'Garder');a.click('#grid .card');a.click('#deleteItem');wait(a);sync(a)
 assert not cloud['items']
 sync(b);assert 'Suppression' in b.inner_text('#cloudCompare')

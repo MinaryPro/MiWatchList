@@ -11,15 +11,72 @@ async function mwMeasureService(request,url,options){
     return response;
   }catch(e){if(!options?.signal?.aborted||options?.signal.reason?.name==="TimeoutError")mark("Indisponible");throw e;}
 }
+// Seuls ces libellés fixes peuvent sortir du classificateur. Un message brut
+// peut contenir un chemin privé, une clé de données ou un extrait de fiche.
+function mwUploadReason(error){
+  if(typeof error!=="string")return "";
+  const message=error.slice(0,2048);
+  const causes=[
+    [/too (large|big)|exceeds.*(size|bytes)|maximum.*size/i,"Taille maximale dépassée"],
+    [/invalid (key|child|path)|keys? must|invalid characters?/i,"Clé ou chemin invalide"],
+    [/too deep|maximum depth|path.*too long/i,"Chemin trop long ou trop profond"],
+    [/if-match|etag/i,"Condition de version (ETag)"],
+    [/parameter|print=silent/i,"Paramètre de requête refusé"],
+    [/missing data|no data|empty body/i,"Données absentes"],
+    [/parse|invalid json|malformed json/i,"Données JSON illisibles"],
+    [/server value/i,"Valeur serveur non reconnue"]
+  ];
+  return causes.find(([pattern])=>pattern.test(message))?.[1]||"";
+}
 function mwDiagnostic({$,vault,items,session,settings,format,endpoint,duplicates,date,toast}){
   let generation=0;
   const journal=[];
+  let lastUpload=null;
+  function upload(status,body,reason){
+    lastUpload={status,at:Date.now(),reason,bytes:null};
+    if(body){
+      try{lastUpload.bytes=new Blob([body]).size;}catch{}
+    }
+    if($("diag35").open)showUpload();
+  }
+  function showUpload(){
+    const area=$("uploadReport");
+    if(!lastUpload){
+      area.textContent="Aucun envoi de bibliothèque observé depuis l’ouverture. Une lecture seule ne déclenche pas d’envoi.";
+      $("copyUpload").hidden=true;
+      return;
+    }
+    const {status,at,reason,bytes}=lastUpload;
+    const ok=status>=200&&status<300;
+    const detail=reason||(status===412?"Version distante modifiée":ok?"Envoi accepté":"Motif non identifié");
+    area.textContent=[
+      "MiWatchList "+$("appVersion").textContent+" · "+$("appMode").textContent,
+      "Dernier envoi de bibliothèque · "+new Date(at).toISOString(),
+      "PUT · "+(status?"HTTP "+status:"Sans réponse HTTP"),
+      detail,
+      ...(bytes===null?[]:["Taille JSON · "+bytes+" octets"])
+    ].join("\n");
+    $("copyUpload").hidden=false;
+  }
+  async function copyUpload(){
+    const area=$("uploadReport");
+    try{
+      await navigator.clipboard.writeText(area.textContent);
+      toast("Diagnostic d’envoi copié");
+    }catch{
+      const range=document.createRange(),selection=window.getSelection();
+      range.selectNodeContents(area);
+      selection?.removeAllRanges();selection?.addRange(range);
+      toast("Sélectionne le résumé puis touche Copier.");
+    }
+  }
   function issue(label){
     journal.unshift({label,at:Date.now()});journal.splice(6);
   }
   async function check(){
     const token=++generation;
     const body=$("diagReport"),list=items(),state=vault.state;
+    showUpload();
     body.replaceChildren();
     function line(title,value,alert=false){
       const row=document.createElement("div"),k=document.createElement("span"),v=document.createElement("strong");
@@ -124,9 +181,10 @@ function mwDiagnostic({$,vault,items,session,settings,format,endpoint,duplicates
   }
   function init(){
     $("diag35").ontoggle=()=>{if($("diag35").open)check();};
+    $("copyUpload").onclick=copyUpload;
     $("check35").onclick=check;$("rules35").onclick=rules;
     window.addEventListener("error",()=>issue("Erreur de l’application"));
     window.addEventListener("unhandledrejection",()=>issue("Opération interrompue"));
   }
-  return {init,issue};
+  return {init,issue,upload};
 }

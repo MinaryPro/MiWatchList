@@ -442,7 +442,7 @@
     const type = it.category === "film" ? "movie" : "tv";
     const mapResults = (results) => (results||[]).slice(0,15).map(r=>({
       source:"tmdb", externalId:r.id, category: type==="movie" ? "film" : "serie",
-      title: r.title || r.name,
+      title: r.title || r.name, originalTitle:r.original_title||r.original_name,
       year: (r.release_date||r.first_air_date||"").slice(0,4),
       poster: r.poster_path ? `https://image.tmdb.org/t/p/w300${r.poster_path}` : null,
       overview: r.overview || "", rating: r.vote_average || null, genres: [], extra: {}
@@ -484,7 +484,7 @@
       const data = await res.json();
       return (data.results||[]).slice(0,10).map(r=>({
         source:"rawg", externalId:r.id, category:"jeu",
-        title: r.name, year: (r.released||"").slice(0,4),
+        title: r.name, originalTitle:r.name_original, year: (r.released||"").slice(0,4),
         poster: r.background_image || null, overview: "", rating: r.rating || null,
         genres: (r.genres||[]).map(g=>g.name), extra: { playtimeHint: r.playtime || null }
       }));
@@ -499,7 +499,7 @@
             nodes {
               mediaRecommendation {
                 id
-                title { romaji english }
+                title { romaji english native }
                 startDate { year }
                 coverImage { large }
                 duration
@@ -523,7 +523,8 @@
         const m = n.mediaRecommendation;
         return {
           source:"anilist", externalId:m.id, category:"anime",
-          title: (m.title && (m.title.english || m.title.romaji)) || "Sans titre",
+          aliases:[m.title?.romaji,m.title?.native,m.title?.english],
+          title: (m.title && (m.title.english || m.title.romaji || m.title.native)) || "Sans titre",
           runtime: Number(m.duration)||null,
           year: m.startDate && m.startDate.year ? String(m.startDate.year) : "",
           poster: m.coverImage ? m.coverImage.large : null,
@@ -915,11 +916,15 @@
   }
   let highlights=features.map(([k,art])=>({...catalog.find(r=>r.key===k),art})),suggestions=catalog;
   let pickMap=new Map(catalog.map(r=>[r.key,r])),feedState=null;
+  const seenKey=ownKey("includeSeen");
+  let includeSeen=localStorage.getItem(seenKey)==="1";
+  const recommendations=createRecommendations(()=>items,fold,()=>includeSeen);
   const liveHome=createDiscovery({
-    fetch:media.request,catalog,features,fold,keyOf:itemMergeKey,readKey:()=>settings.tmdbKey,
+    fetch:media.request,catalog,features,fold,recommendations,readKey:()=>settings.tmdbKey,
     items:()=>items,mode:()=>profile.discovery,
     onChange({slides,picks}){
-      const previous=currentPick().key;
+      const previous=currentPick()?.key;
+      $("headliner").hidden=!slides.length||profile.hidden.includes("headliner");
       highlights=slides;suggestions=picks;
       pickMap=new Map(picks.map(r=>[r.key,r]));
       $("dots").replaceChildren();
@@ -955,7 +960,7 @@
     if(loading&&!local)messages.push("Actualisation…");
     else if(!navigator.onLine&&!local)messages.push("Hors connexion");
     else if(profile.discovery==="taste"&&available.length)messages.push("Pour moi");
-    messages.push([...sources].join(" · ")||"Sélection intégrée");
+    messages.push([...sources].join(" · ")||"Aucun nouveau titre dans cette sélection");
     if(time&&!loading&&visible.some(r=>r.live)){
       const date=new Date(time);
       messages.push(date.toLocaleString("fr-FR",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}));
@@ -974,7 +979,8 @@
     liveHome.configure();
     liveHome.publish();
     if(discoverKind==="personal"){showPicks();taste.enrich();}
-    if(!$("headliner").hidden||!$("discoverShelf").hidden)liveHome.refresh();
+    else updatePicks();
+    if(!profile.hidden.includes("headliner")||!$("discoverShelf").hidden)liveHome.refresh();
   }
   function providerLabel(r){
     if(r.key&&!r.live)return "Sélection intégrée";
@@ -982,6 +988,7 @@
   }
   function currentPick(){return highlights[featureIndex]||highlights[0];}
   function featureAt(index){
+    if(!highlights.length)return;
     featureIndex=(index+highlights.length)%highlights.length;
     const it=currentPick();
     const scene=$("scene"),img=new Image();
@@ -1002,8 +1009,9 @@
     updatePicks();
   }
   function updatePicks(){
-    const saved=new Set(items.map(itemMergeKey));
-    const hasHero=saved.has(itemMergeKey(currentPick()));
+    if(currentView==="stats")renderStats();
+    if(currentView!=="home")return;
+    const hasHero=!!currentPick()&&!!recommendations.known(currentPick());
     const b=$("heroAdd");
     if(b.dataset.saved!==String(hasHero)){
       b.dataset.saved=String(hasHero);
@@ -1012,7 +1020,7 @@
     all("#picks .quick").forEach(button=>{
       const r=pickMap.get(button.dataset.pick);
       if(!r)return;
-      const has=saved.has(itemMergeKey(r));
+      const has=!!recommendations.known(r);
       if(button.dataset.saved===String(has))return;
       button.dataset.saved=String(has);
       button.innerHTML=has?icons.check:icons.plus;
@@ -1020,7 +1028,6 @@
       button.title=(has?"Voir la fiche de ":"Ajouter à ma liste • ")+r.title;
       button.setAttribute("aria-label",button.title);
     });
-    if(currentView==="stats")renderStats();
   }
   function homePoster(r){
     const src=assets[r.localKey||r.key]||cover(r);
@@ -1051,7 +1058,7 @@
   }
   function preview(r){
     if(!r)return;
-    const dup=findDuplicate(r);
+    const dup=r===currentPick()?recommendations.known(r):findDuplicate(r);
     if(dup){openDetail(dup.id);return;}
     $("preview").innerHTML='<div class="modal-poster">'+homePoster(r)+'</div><div class="modal-body"><button class="close-x" aria-label="Fermer" data-dismiss>×</button><h2>'+escapeHtml(r.title)+'</h2><div class="meta">'+meta(r)+'</div><p>'+escapeHtml(r.overview||"Résumé indisponible.")+'</p><div class="previewSource">'+providerLabel(r)+'</div><button class="btn btn-primary">'+icons.plus+' Ajouter à ma liste</button></div>';
     // La fiche garde son titre même si une actualisation se termine pendant la lecture.
@@ -1214,7 +1221,10 @@
     setInterval(resumeHome,30*60*1000);
     $("prev").onclick=()=>featureAt(featureIndex-1);
     $("next").onclick=()=>featureAt(featureIndex+1);
-    $("heroAdd").onclick=()=>addFromResult(currentPick());
+    $("heroAdd").onclick=()=>{
+      const saved=recommendations.known(currentPick());
+      if(saved)openDetail(saved.id);else addFromResult(currentPick());
+    };
     $("heroDetails").onclick=()=>preview(currentPick());
     const hero=document.querySelector(".hero");
     let start;
@@ -1622,6 +1632,7 @@
         icons.search+'<div class="display">Aucun titre trouvé</div><button class="btn" data-reset>Réinitialiser les filtres</button>':
         icons.library+'<div class="display">Ta bibliothèque est vide</div><p>Ajoute un premier titre ou importe une sauvegarde JSON.</p><div class="pair"><button data-add class="btn btn-primary">'+icons.plus+' Ajouter un titre</button><button class="btn" data-import>'+icons.upload+' Importer</button></div>';
     }
+    if(currentView==="home")liveHome.publish();
     if(currentView==="home"&&discoverKind==="personal"){showPicks();taste.enrich();}
     else updatePicks();
     const selection=JSON.stringify([libraryFilterCat,listFilter,favOnly,...["localQ","filterStatus","filterPlaylist","sortBy","source31","minYear31","maxYear31","genre31","state31","score31"].map(k=>$(k).value)]);
@@ -2043,12 +2054,14 @@
       results = await fetchSimilarFor(it);
     }catch(e){ results = []; }
     if(token !== similarRequestToken) return; // une recherche plus récente a pris le relais
+    const origin=recommendationIndex(fold,[it]);
+    results=recommendations.unique(results.filter(r=>!origin.find(r)&&recommendations.eligible(r)));
     if(!results.length){ return; }
     row.innerHTML = "";
     row.dataset.wheelEnabled = ""; // le nœud est neuf à chaque ouverture (innerHTML du modal recréé)
     enableWheelHorizontalScroll(row);
     results.forEach(r=>{
-      const dup = findDuplicate(r);
+      const dup = recommendations.known(r);
       const div = document.createElement("div");
       div.tabIndex=0;div.setAttribute("role","button");
       div.className = "similar-item" + (dup ? " is-dup" : "");
@@ -2056,7 +2069,7 @@
         ${r.poster ? `<img src="${escapeHtml(cover(r))}" alt="" loading="lazy" decoding="async" data-fallback-title="${escapeHtml(r.title)}" data-fallback-class="similar-noposter" onerror="window.__imgFallback(this)">` : `<div class="similar-noposter">${escapeHtml(r.title)}</div>`}
         <div class="similar-title">${escapeHtml(r.title)}</div>
       `;
-      div.addEventListener("click", ()=> addFromResult(r));
+      div.addEventListener("click", ()=> dup ? finishEditor(()=>openDetail(dup.id)) : addFromResult(r));
       row.appendChild(div);
     });
     // Deux rAF : on laisse le navigateur "committer" max-height:0 avant de
@@ -2632,7 +2645,7 @@
     let last=null;
     for(const key of profile.order){
       const block=$(key);
-      block.hidden=profile.hidden.includes(key)||(key==="homeResume"&&$("resumeSection").style.display==="none");
+      block.hidden=profile.hidden.includes(key)||(key==="headliner"&&!highlights.length)||(key==="homeResume"&&$("resumeSection").style.display==="none");
       if(!last){if($("homeView").firstElementChild!==block)$("homeView").prepend(block);}
       else if(last.nextElementSibling!==block)last.after(block);
       last=block;
@@ -2763,6 +2776,7 @@
     }
     $("profileBtn").onclick=()=>{
       draft=readProfile();baseProfile=localStorage.getItem(profileKey);
+      $("includeSeen").checked=includeSeen;
       $("profileName").value=draft.name;
       $("profileScope").textContent=profiles.enabled()?"Le profil, y compris ta photo, est synchronisé avec ton compte.":fbAuth?"Ce profil reste sur cet appareil. Active sa synchronisation dans Réglages → Cloud.":"Ce profil est enregistré dans ce navigateur.";
       $("saveProfile").disabled=false;
@@ -2779,6 +2793,7 @@
     all("#startViews button").forEach(b=>b.onclick=()=>{draft.start=b.dataset.start;updatePreview();});
     all("#feedModes button").forEach(b=>b.onclick=()=>{draft.discovery=b.dataset.feed;updatePreview();});
     $("resetHome").onclick=()=>{
+      $("includeSeen").checked=false;
       draft.discovery="trends";
       draft.order=homeKeys.slice();draft.hidden=[];draft.start="auto";
       renderOrder();profileError();updatePreview();
@@ -2787,11 +2802,19 @@
       if(baseProfile!==localStorage.getItem(profileKey)){
         profileError("Profil modifié dans une autre fenêtre. Ferme et rouvre le profil avant de réessayer.");return;
       }
-      try{localStorage.setItem(profileKey,JSON.stringify(draft));}
+      const nextSeen=$("includeSeen").checked;
+      const changed=JSON.stringify(draft)!==JSON.stringify(profile);
+      try{
+        if(nextSeen!==includeSeen)localStorage.setItem(seenKey,nextSeen?"1":"0");
+        if(changed)localStorage.setItem(profileKey,JSON.stringify(draft));
+        includeSeen=nextSeen;
+      }
       catch{profileError("Stockage plein. Retire la photo ou libère de l’espace, puis réessaie.");return;}
-      taste.reset();profiles.changed();hidePopup();toast("Profil enregistré");
+      if(changed){taste.reset();profiles.changed();}
+      hidePopup();toast("Profil enregistré");
     };
     window.addEventListener("storage",e=>{
+      if(e.key===seenKey){includeSeen=e.newValue==="1";if(currentView==="home")liveHome.publish();}
       if(e.key===profileKey&&!draft){profile=readProfile();applyProfile();}
       if([ownKey("hideTabs"),ownKey("categories")].includes(e.key)){
         try{
@@ -3330,7 +3353,7 @@
     }
   });
   const taste=createTaste({
-    items:()=>items,keyOf:itemMergeKey,fold,similar:fetchSimilarFor,redraw:showPicks,
+    items:()=>items,keyOf:itemMergeKey,fold,recommendations,similar:fetchSimilarFor,redraw:showPicks,
     active:()=>currentView==="home"&&discoverKind==="personal",
     visible:cat=>categoryVisibility[cat]!==false,
     allowed:it=>profile.discovery!=="local"&&((it.source==="tmdb"&&!!settings.tmdbKey)||(it.source==="rawg"&&!!settings.rawgKey)||it.source==="anilist")
@@ -3342,7 +3365,7 @@
   });
   const tonight=createTonight({
     $,fold,cover,esc,items:()=>items,
-    discover:()=>[...suggestions,...highlights,...catalog],
+    recommendations,discover:()=>[...suggestions,...highlights,...catalog],
     keyOf:itemMergeKey,category:CAT_LABELS,episodeLimit,
     detailData:x=>cinema.cached(x),fetch:media.request,shared:()=>media.managed("tmdb"),apiKey:()=>settings.tmdbKey,ownKey,
     open:()=>showPopup("tonightOverlay"),

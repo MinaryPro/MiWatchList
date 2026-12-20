@@ -1,7 +1,7 @@
 "use strict";
 // Suggestions calculées dans le navigateur. Les requêtes de durée et d’offre
 // sont limitées aux titres à vérifier, après application des filtres locaux.
-function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,keyOf,category,episodeLimit,apiKey,ownKey,open,openKeys,openDetail,preview}){
+function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,recommendations,keyOf,category,episodeLimit,apiKey,ownKey,open,openKeys,openDetail,preview}){
   const kinds=["film","serie","anime"];
   const services={
     netflix:["netflix","netflixstandardwithads","netflixstandardavecpub"],
@@ -12,7 +12,6 @@ function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,
   const labels={netflix:"Netflix",prime:"Prime Video",canal:"Canal+",apple:"Apple TV+"};
   const names={comedy:"comédie",adventure:"aventure",drama:"drame",action:"action",scifi:"science-fiction",fantasy:"fantastique",thriller:"thriller",horror:"horreur",mystery:"mystère",romance:"romance",animation:"animation"};
   const genre=g=>fold(names[fold(g)]||g);
-  const titleKey=x=>fold(x.title)+"|"+(x.year||"");
   const tmdb=x=>x.source==="tmdb"&&["film","serie"].includes(x.category)&&/^\d+$/.test(x.externalId);
   const ani=x=>x.source==="anilist"&&x.category==="anime"&&/^\d+$/.test(x.externalId);
   const minutes=x=>Number.isInteger(Number(x))&&x>0&&x<=1440?Number(x):0;
@@ -147,7 +146,7 @@ function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,
   }
   function ranked(){
     const library=items().filter(x=>kinds.includes(x.category));
-    const known=new Set(library.map(keyOf)),titles=new Set(library.map(titleKey)),seen=new Set(),weights=new Map();
+    const seen=recommendationIndex(fold),weights=new Map();
     const getGenres=x=>Array.isArray(x.genres)?x.genres.filter(g=>typeof g==="string").slice(0,12):[];
     for(const x of library){
       const points=(x.favorite?5:0)+(x.userRating>=8?3:x.userRating>0&&x.userRating<=4?-3:0)+(x.status==="termine"?1:x.status==="abandonne"?-2:0);
@@ -158,20 +157,20 @@ function createTonight({detailData,fetch,shared,$,fold,cover,esc,items,discover,
       const mine=x.id!=null;
       if(filter.kind&&x.category!==filter.kind)continue;
       if(mine){
-        if(filter.scope==="fresh"||["termine","abandonne","a_jour"].includes(x.status))continue;
+        if(filter.scope==="fresh"||x.status==="a_jour"||!recommendations.eligible(x))continue;
         if(filter.scope==="resume"&&x.status!=="en_cours"&&x.status!=="pause")continue;
         const max=episodeLimit(x);
-        if(episodic(x)&&max>0&&x.episodesWatched>=max)continue;
-      }else if(filter.scope==="mine"||filter.scope==="resume"||known.has(keyOf(x))||titles.has(titleKey(x)))continue;
-      if(seen.has(titleKey(x))||Number(x.year)>new Date().getFullYear())continue;
+        if(x.status!=="termine"&&episodic(x)&&max>0&&x.episodesWatched>=max)continue;
+      }else if(filter.scope==="mine"||filter.scope==="resume"||recommendations.known(x))continue;
+      if(seen.find(x)||Number(x.year)>new Date().getFullYear())continue;
       if(filter.service&&!tmdb(x))continue;
       if(filter.time&&lengthOf(x)>filter.time)continue;
-      seen.add(titleKey(x));
+      seen.add(x);
       const genres=getGenres(x).sort((a,b)=>(weights.get(genre(b))||0)-(weights.get(genre(a))||0));
       const match=genres.find(g=>weights.get(genre(g))>0);
       const points=genres.reduce((v,g)=>v+Math.max(-5,Math.min(5,weights.get(genre(g))||0)),0)/Math.max(1,genres.length);
       const resume=mine&&["en_cours","pause"].includes(x.status);
-      const reason=resume?["À reprendre",season(x)].filter(Boolean).join(" · "):x.favorite?"Dans tes favoris":match?"Selon tes goûts · "+match:mine?"Dans ta liste à voir":"À découvrir";
+      const reason=x.status==="termine"?"À revoir":resume?["À reprendre",season(x)].filter(Boolean).join(" · "):x.favorite?"Dans tes favoris":match?"Selon tes goûts · "+match:mine?"Dans ta liste à voir":"À découvrir";
       const score=(mine?2:0)+(resume?3:0)+(x.favorite?4:0)+points+((Number(x.extRating||x.rating)||0)/10);
       rows.push({x,score,reason,mine});
     }

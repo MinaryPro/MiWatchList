@@ -1,12 +1,12 @@
-# MiWatchList 4.0.3
+# MiWatchList 4.0.4
 
 ## Mise à jour de ton site GitHub Pages
 
 1. Dans MiWatchList, ouvre Réglages → Général → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
-2. Télécharge et décompresse le code de la version 4.0.3. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
+2. Télécharge et décompresse le code de la version 4.0.4. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
 3. Dans le dossier GitHub où se trouve déjà index.html, choisis « Add file » puis « Upload files ». Glisse le contenu décompressé, y compris le dossier assets, en conservant son arborescence. Laisse les fichiers existants en place et valide l’ensemble en un seul commit. Garde la même adresse GitHub Pages et le même projet Firebase.
 4. Après le déploiement, ouvre MiWatchList en ligne puis Réglages → App → Rechercher des mises à jour. Choisis « Mettre à jour ». Au besoin, ferme toutes les fenêtres et tous les onglets MiWatchList après téléchargement, puis rouvre l’application.
-5. Vérifie que le numéro 4.0.3 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’installation existante reste valable. Tu peux conserver la sauvegarde JSON sans la réimporter.
+5. Vérifie que le numéro 4.0.4 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’identifiant d’installation change en 4.0.4. Suis la procédure Edge ci-dessous pour remplacer l’ancien raccourci. Tu peux conserver la sauvegarde JSON sans la réimporter.
 
 Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton compte, l’adresse du site et la présence de site-config.js à côté de index.html. Évite de remplacer les données avant d’avoir identifié la cause.
 
@@ -188,3 +188,7 @@ Publie la nouvelle livraison complète à la même adresse. L’application vér
 Si tu modifies toi-même le code, attribue à chaque livraison un numéro inédit dans la constante VERSION de sw.js, le titre, le champ appVersion et les paramètres ?v= de index.html. Ajoute les nouveaux fichiers nécessaires hors ligne à files dans sw.js et actualise l’historique dans index.html. Conserve le même chemin, le même identifiant de manifeste et les noms de stockage existants.
 
 L’ouverture directe de index.html depuis un disque ne permet pas d’activer le service worker. Utilise GitHub Pages en HTTPS ou un serveur de développement sur localhost.
+
+## Installer les deux applications dans Edge
+
+MiWatchList et MiSetupTracker ont des identifiants d’installation distincts. Pour remplacer un ancien raccourci partagé, exporte d’abord les données, puis retire le raccourci depuis `edge://apps` en laissant décochée toute option de suppression des données. Ouvre ensuite [la page de MiWatchList](https://minarypro.github.io/MiWatchList/) dans Edge et utilise le bouton d’installation de la barre d’adresse. Répète l’opération depuis la page de MiSetupTracker.

@@ -3,7 +3,7 @@
   "short_name": "MiWatchList",
   "description": "Films, séries, animés, jeux, livres et musique dans ta bibliothèque personnelle.",
   "lang": "fr",
-  "id": "./",
+  "id": "/MiWatchList/",
   "scope": "./",
   "start_url": "./",
   "display": "standalone",

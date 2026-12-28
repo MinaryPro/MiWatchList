@@ -31,7 +31,8 @@ for name in re.findall(r"'([^']+)'", sw.split("const files = [", 1)[1].split("].
 for name in re.findall(r"'(assets/[^']+)'", sw):
     assert (root / name).is_file(), name
 manifest = json.loads((root / "manifest.webmanifest").read_text())
-assert manifest["id"] == manifest["scope"] == manifest["start_url"] == "./"
+assert manifest["id"] == "/MiWatchList/"
+assert manifest["scope"] == manifest["start_url"] == "./"
 for icon in manifest["icons"]:
     assert (root / icon["src"]).is_file(), icon
 for path in root.glob("*.js"):

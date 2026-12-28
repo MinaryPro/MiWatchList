@@ -1172,11 +1172,16 @@
     }
   }
   function preferences(n){
+    const panes=all("#settingsOverlay .pref");
+    if(activePopup===$("settingsOverlay")){
+      if(!panes[n].hidden)return;
+      if(!$("cloudPane").hidden)accounts.clear();
+    }
     $("saveSettings").hidden=n===3||n===2||n===1&&site?.providers.length===3;
-    if(n===2)accounts.open();
-    else if(activePopup?.id==="settingsOverlay")accounts.clear();
     mark("#prefs button",(_,i)=>i===n);
-    all(".pref").forEach((p,i)=>p.hidden=i!==n);
+    panes.forEach((pane,i)=>pane.hidden=i!==n);
+    if(n===2)accounts.open();
+    panes[n].scrollTop=0;
   }
   function resetFilters(){clearFilters();renderLibrary();}
   function initUI(){
@@ -3191,7 +3196,7 @@
     document.getElementById("firebaseUrlInput").value = settings.firebaseUrl;
     document.getElementById("firebaseApiKeyInput").value = settings.firebaseApiKey;
     $("firebaseUrlInput").disabled=$("firebaseApiKeyInput").disabled=!!fbAuth||!!site;
-    accounts.paint();
+    if(n!==2)accounts.paint();
     if(cloudSyncInProgress)setSyncStatus("syncing");
     else if(cloudEndpoint() && lastSyncError)setSyncStatus("error",lastSyncError);
     else if(cloudEndpoint() && vault.state.dirty){setSyncStatus("pending");}
@@ -3281,23 +3286,36 @@
     $("settingsBtn").onclick=()=>openSettings();
     document.getElementById("closeSettings").addEventListener("click", closeSettings);
     document.getElementById("saveSettings").addEventListener("click", async ()=>{
-      for(const name of ["tmdb","rawg","youtube"])media.save(name,$(name+"KeyInput").value.trim());
-      taste.reset();
+      let servicesChanged=false;
+      for(const name of ["tmdb","rawg","youtube"]){
+        const value=$(name+"KeyInput").value.trim();
+        if(media.managed(name)||value===media.access(name))continue;
+        media.save(name,value);
+        servicesChanged=true;
+      }
       const prevEndpoint=cloudEndpoint();
       readCloudFields();
       const newEndpoint=cloudEndpoint();
-      const previousCategories=JSON.stringify(categoryVisibility);
-      const previousHide=localStorage.getItem(ownKey("hideTabs"))==="1";
-      document.querySelectorAll("#categoryCheckboxes input[type=checkbox]").forEach(cb=>{
-        categoryVisibility[cb.dataset.cat] = cb.checked;
-      });
-      localStorage.setItem(ownKey("categories"), JSON.stringify(categoryVisibility));
-
-      localStorage.setItem(ownKey("hideTabs"),$("hideTabs").checked?"1":"0");
-      if(previousCategories!==JSON.stringify(categoryVisibility)||previousHide!==$("hideTabs").checked)profiles.changed();
-      applyCategories();closeSettings();
-      if(currentView==="home")visitHome();else liveHome.configure();
-      renderLibrary();
+      const hideTabs=$("hideTabs").checked;
+      let categoriesChanged=(localStorage.getItem(ownKey("hideTabs"))==="1")!==hideTabs;
+      for(const cb of all("#categoryCheckboxes input")){
+        const cat=cb.dataset.cat;
+        if(categoryVisibility[cat]!==cb.checked)categoriesChanged=true;
+        categoryVisibility[cat]=cb.checked;
+      }
+      if(categoriesChanged){
+        localStorage.setItem(ownKey("categories"),JSON.stringify(categoryVisibility));
+        localStorage.setItem(ownKey("hideTabs"),hideTabs?"1":"0");
+        profiles.changed();
+      }
+      closeSettings();
+      // Un changement de thème est déjà appliqué. Éviter de recalculer la grille et les suggestions.
+      if(categoriesChanged||servicesChanged){
+        if(categoriesChanged)applyCategories();
+        else taste.reset();
+        if(currentView==="home")visitHome();else liveHome.configure();
+        renderLibrary();
+      }
       toast("Paramètres enregistrés");
 
       // URL/clé de synchro tout juste renseignées (ou changées) : on lance une réconciliation

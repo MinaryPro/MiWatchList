@@ -16,7 +16,7 @@ Sous Linux, `python -m playwright install --with-deps chromium` installe égalem
 
 Le scénario de migration utilise le commit 3.0 présent dans l'historique Git. Un clone complet est nécessaire (sans historique superficiel), ou une copie locale de cette version fournie par MW_LEGACY_DIR. Le scénario remplace la configuration par une configuration fictive dans un répertoire temporaire.
 
-Les tests vérifient la syntaxe JavaScript, le manifeste PWA, les références et versions, les imports, l'export, le compteur de saison, les listes, les conflits simulés, les tailles d'écran, et le passage de la V3.0 à la version testée avec 300 titres, puis la lecture et l'écriture hors connexion.
+Les tests vérifient la syntaxe JavaScript, le manifeste PWA, les références et versions, les imports, l'export, le compteur de saison, les listes, les conflits simulés, les tailles d’écran, la stabilité des onglets des réglages avec 300 titres, la sauvegarde des préférences et le passage de la V3.0 à la version testée avec 300 titres, puis la lecture et l'écriture hors connexion.
 
 Un test sur Safari réel et sur le compte de l'utilisateur reste nécessaire avant de déclarer la compatibilité complète. Ne pas utiliser les données personnelles dans les tests.
 

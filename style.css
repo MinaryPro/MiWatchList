@@ -545,7 +545,37 @@ select{font-size:14px;min-height:40px;padding:9px 14px;max-width:100%;text-overf
 #categoryCheckboxes label{display:flex;align-items:center;gap:8px;cursor:pointer;margin:0}
 .settings-modal a,#openKeys,.result-add{color:#61b0ff}
 .settings-modal .credit{font-size:12px;color:var(--text-faint);margin:10px 0}
-#saveSettings{width:100%;position:sticky;bottom:0;box-shadow:0 8px 18px #13131896}
+/* Réglages : seuls les contenus défilent. Les onglets restent au même endroit. */
+#settingsOverlay{
+  backdrop-filter:none;-webkit-backdrop-filter:none;
+  padding-top:max(5vh,50vh - 410px);
+  transition:opacity .15s ease,visibility 0s linear .15s;
+}
+#settingsOverlay.open{transition:opacity .15s ease,visibility 0s}
+#settingsOverlay .settings-modal{
+  display:flex;align-items:stretch;gap:0;max-height:100%;margin:0 auto auto;
+  opacity:1;transform:translateY(8px);transition:transform .17s ease-out;will-change:auto;
+}
+#settingsOverlay.open .settings-modal{transform:none}
+.settings-modal>.settings-head,.settings-modal>#prefs,#saveSettings{flex-shrink:0}
+.settings-modal>.pref{
+  overflow-y:auto;overscroll-behavior:contain;min-height:0;
+  margin:-6px;padding:6px;scroll-padding:6px;
+}
+#saveSettings{width:100%;box-shadow:0 8px 18px #13131896}
+@media(max-height:500px){
+  #settingsOverlay{padding-block:8px max(8px,env(safe-area-inset-bottom))}
+  #settingsOverlay .settings-modal{padding-block:12px}
+  .settings-modal>.settings-head,.settings-modal>#prefs{margin-bottom:10px}
+  #scopeHint{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+}
+@media(max-height:300px){
+  #settingsOverlay .settings-modal{max-height:none}
+  .settings-modal>.pref{overflow:visible}
+}
+@media(prefers-reduced-motion:reduce){
+  #settingsOverlay,#settingsOverlay.open,#settingsOverlay .settings-modal{transition:none;transform:none}
+}
 #searchCatTabs{margin-bottom:16px}
 #searchCatTabs button{flex:1;padding:9px 10px;font-size:13px;min-height:37px}
 #hint{font-size:14px;line-height:1.55;color:var(--text-muted);margin:14px 0}

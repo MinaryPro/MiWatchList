@@ -37,7 +37,7 @@
   @media (prefers-reduced-motion:reduce){
     *, *::before, *::after{
       animation-duration:0.001ms !important; animation-iteration-count:1 !important;
-      transition-duration:0.001ms !important; scroll-behavior:auto !important;
+      transition:none !important; scroll-behavior:auto !important;
     }
   }
   h1,h2,h3,.display{
@@ -962,7 +962,7 @@ select{font-size:14px;min-height:40px;padding:9px 14px;max-width:100%;text-overf
   #detailModal .modal-actions{flex-wrap:wrap}
   #detailModal #autoState{order:-1;width:100%;margin-bottom:5px}
   #bulkBar{bottom:calc(84px + env(safe-area-inset-bottom));width:min(94vw,480px)}
-  #bulkBar select{max-width:none;font-size:13px;flex:1 1 43%;padding:7px}
+  #bulkBar select{max-width:none;font-size:13px;flex:1 1 43%;padding-block:7px}
   #bulkCount{width:100%;text-align:center}
   #bulkBar .btn{flex:1 1 42%;min-height:36px}
   .grid.selecting{padding-bottom:170px!important}
@@ -1041,7 +1041,7 @@ select{font-size:14px;min-height:40px;padding:9px 14px;max-width:100%;text-overf
 }
 [data-theme=light] header{background:#f6f6f9df}
 [data-theme=light] :is(.view-tab,.segments button){color:var(--text-muted)}
-[data-theme=light] :is(.view-tab.active,.segments,.cat-tab,.icon-btn,.close-x,.btn:not(.btn-primary,.btn-danger),:where(#types) button,.local,select,.field input,.field textarea,.field select,.status-pill:not(.active)){background:var(--soft);color:var(--text)}
+[data-theme=light] :is(.view-tab.active,.segments,.cat-tab,.icon-btn,.close-x,.btn:not(.btn-primary,.btn-danger),:where(#types) button,.local,.field input,.field textarea,.status-pill:not(.active)){background:var(--soft);color:var(--text)}
 [data-theme=light] .segments button.active{background:white;color:var(--text)}
 [data-theme=light] .view-tab.active{color:var(--interactive);background:#086ff410}
 [data-theme=light] .tools .icon-btn{background:transparent}
@@ -1144,6 +1144,8 @@ html{scrollbar-gutter:stable}
 #detailOverlay.open{transition:opacity .15s ease,visibility 0s}
 #detailModal{opacity:1;transform:translate3d(0,10px,0);transition:transform .19s cubic-bezier(.2,.8,.2,1);will-change:auto}
 #detailOverlay.open #detailModal{transform:translate3d(0,0,0)}
+/* WebKit peut conserver la visibilité héritée à la création de la fiche. */
+#detailOverlay.open .modal-body{visibility:visible}
 .card .progress-bar>div,.resume-card .progress-bar>div{animation:none}
 @media(prefers-reduced-motion:reduce){#detailOverlay,#detailOverlay.open,#detailModal{transition:none}}
 
@@ -1331,7 +1333,7 @@ body.overlay-open #updateNotice{display:none}
 .calLegend span{display:flex;align-items:center;gap:7px;color:var(--text-muted);font-size:12px}
 #calJump{font-size:13px}
 .calAgenda{min-width:0;padding:6px 0 0}
-#calFilter{max-width:45%;font-size:13px;padding:10px 24px 10px 13px}
+#calFilter{max-width:45%;font-size:13px;padding-block:10px}
 #calEvents>h3{font-size:14px;color:var(--text-muted);font-weight:550;margin:25px 0 6px}
 .calEvent,.calOpen{display:flex;align-items:center;min-width:0;text-align:left;gap:12px}
 .calEvent{border-bottom:1px solid var(--line)}
@@ -1395,7 +1397,7 @@ body.overlay-open #updateNotice{display:none}
   .calText strong{font-size:14px}
   .calText span{font-size:12px}
   .calText small{font-size:11px}
-  #calFilter{max-width:134px;padding-inline:9px;font-size:12px}
+  #calFilter{max-width:134px;padding-left:9px;font-size:12px}
 }
 @media(max-width:760px){
   .view-tabs{width:min(96vw,470px);padding:4px;gap:0}
@@ -1488,7 +1490,7 @@ body.overlay-open #updateNotice{display:none}
 #tonightPanel .settings-head{margin:0 0 19px}
 #nightFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px 15px}
 #nightFields label{display:grid;gap:6px;font-size:13px;color:var(--text-muted);font-weight:550;min-width:0}
-#nightFields select{appearance:auto;min-width:0;width:100%;height:43px;line-height:1.3;padding:6px 12px;color:var(--text);background:var(--soft);border:1px solid var(--line);font-size:14px;font-weight:500;border-radius:12px}
+#nightFields select{width:100%;height:44px;line-height:1.3;padding-block:6px;font-size:14px;font-weight:500}
 .nightInfo,.nightActions,.nightPick{display:flex;align-items:center;gap:12px}
 .nightInfo{justify-content:space-between;margin:16px 0 3px;padding-top:7px;border-top:1px solid var(--line);min-height:40px;font-size:13px;color:var(--text-muted)}
 #nightReset,.watchFR button,.watchFR a{color:var(--interactive);font-size:13px;font-weight:550;min-height:36px}
@@ -1547,7 +1549,7 @@ body.overlay-open #updateNotice{display:none}
   #tonightPanel h2{font-size:22px}
   #nightFields{gap:11px 9px}
   #nightFields label{font-size:12px}
-  #nightFields select{padding-inline:7px;font-size:13px}
+  #nightFields select{padding-left:7px;font-size:13px}
   .nightText strong{font-size:15px}
   .nightText span,.nightText small{font-size:12px}
   .nightActions{gap:8px}
@@ -1559,7 +1561,7 @@ body.overlay-open #updateNotice{display:none}
   #tonightPanel{padding:16px 12px}
   #tonightPanel h2{font-size:19px}
   #nightFields label{font-size:11.5px}
-  #nightFields select{font-size:12px;padding-inline:4px}
+  #nightFields select{font-size:12px;padding-left:6px}
   .nightGo{display:none}
   .nightActions .btn{font-size:12px;padding-inline:5px}
   .nightPick>svg{display:none}
@@ -1571,7 +1573,7 @@ body.overlay-open #updateNotice{display:none}
 #accountArea .field label{display:block;color:var(--text);font-size:13px;font-weight:550;margin-bottom:6px}
 #accountArea h3,#sharedServices h3{margin:0;font-size:18px;letter-spacing:-.4px}
 #cloudIntro h3{font-size:23px}
-#accountArea p,.cloudBox p,#sharedServices p,#syncStatusText,.backupNote,.cloudCheck{font-size:13px;line-height:1.5;color:var(--text-muted);margin:7px 0}
+#accountArea p,.cloudBox p,#sharedServices p,#syncStatusText,.cloudCheck{font-size:13px;line-height:1.5;color:var(--text-muted);margin:7px 0}
 #firebaseSetup{border:1px solid var(--line);border-radius:16px;padding:14px;margin:12px 0}
 #firebaseSetup summary{font-weight:550;cursor:pointer;font-size:14px}
 #accountArea .btn,.cloudBox .btn,#savePortable{min-height:44px;font-size:14px;line-height:1.3;white-space:normal;justify-content:center;min-width:0}
@@ -1600,7 +1602,6 @@ body.overlay-open #updateNotice{display:none}
 #sharedList li{border-bottom:1px solid var(--line);padding:10px 0;display:flex;justify-content:space-between;font-size:13px;gap:10px}
 #sharedList strong{text-align:right;font-size:12px;color:var(--interactive)}
 #restoreOptions{margin:12px 0;padding:14px;background:var(--accent-soft);border-radius:12px}
-.backupNote{margin:7px 0 18px}
 @media(max-width:680px){
   #authForm input,#linkChallenge input,#firebaseSetup input{font-size:16px}
   .authActions>.btn{flex-basis:134px;padding-inline:9px}
@@ -1701,8 +1702,9 @@ body.overlay-open #updateNotice{display:none}
 #advanced31{display:grid;grid-template-columns:repeat(4,minmax(125px,1fr)) minmax(178px,1.3fr) auto;gap:14px;align-items:end;padding:18px;margin:-8px 0 22px;background:var(--bg-card);border-radius:18px;border:1px solid var(--line);animation:release31 .14s ease both}
 #advanced31 label,#advanced31 select,#advanced31 input{display:block;min-width:0;max-width:100%;width:100%;color:var(--text)}
 #advanced31 label{font-size:12px;font-weight:550;color:var(--text-muted)}
-#advanced31 select,#advanced31 input{border-radius:11px;font-size:14px;height:41px;padding:0 10px;line-height:1.25;background-color:var(--soft);border:1px solid var(--line);margin-top:6px;font-family:inherit}
-#advanced31 select{padding-right:26px;text-overflow:ellipsis}
+#advanced31 input{padding:0 10px}
+#advanced31 select,#advanced31 input{border-radius:11px;font-size:14px;height:42px;padding-block:0;line-height:1.25;background-color:var(--soft);border:1px solid var(--line);margin-top:6px;font-family:inherit}
+#advanced31 select{text-overflow:ellipsis}
 .filterYears{display:flex;gap:7px}
 #review31,#reset31{min-height:41px}
 #filterWarning{grid-column:1/-1;color:var(--text);font-size:14px;margin:0}
@@ -1750,12 +1752,12 @@ body.overlay-open #updateNotice{display:none}
 @media(max-width:365px){#discoverShelf #discoverTabs button{font-size:11px;padding-inline:4px}#advanced31 select{font-size:14px}}
 @media(prefers-reduced-motion:reduce){.filmArt,.uGroup,#advanced31{animation:none}#previewOverlay .modal,#findOverlay .modal,.filmPlay,.uTabs button,#calUpcoming{transition:none}}
 
-@media(max-width:600px){#advanced31 select{padding-inline:9px 5px}}
+@media(max-width:600px){#advanced31 select{padding-left:9px}}
 
 /* Vues 3.5 */
 #pages35:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;margin:26px 0}
 #pages35 label{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text-muted)}
-#pages35 select{padding:9px 12px;border-radius:11px;font-variant-numeric:tabular-nums}
+#pages35 select{padding-block:9px;border-radius:11px;font-variant-numeric:tabular-nums}
 #grid{scroll-margin-top:110px}
 #grid .poster-wrap{-webkit-touch-callout:none;user-select:none;-webkit-user-select:none}
 #grid .poster-wrap img{-webkit-user-drag:none}
@@ -1773,8 +1775,8 @@ body.overlay-open #updateNotice{display:none}
 #detailModal .block35[open],#appPane .block35[open]{padding-bottom:12px}
 .extraControls,#extraRows35>div,#extraRows35 label{display:flex;align-items:center;gap:8px;min-width:0}
 .extraControls{flex-wrap:wrap;margin:10px 0 4px}
-#detailModal .extraControls input,#detailModal .extraControls select{border-radius:11px;font-size:14px;padding:10px;min-width:0;width:auto}
-#detailModal .extraControls input{flex:1 1 124px;width:0}
+#detailModal .extraControls input,#detailModal .extraControls select{border-radius:11px;font-size:14px;min-width:0;width:auto}
+#detailModal .extraControls input{padding:10px;flex:1 1 124px;width:0}
 #detailModal .extraControls .btn{font-size:13px;padding:10px 14px}
 #extraRows35>div{justify-content:space-between;border-top:1px solid var(--line);min-height:44px;font-size:14px;overflow-wrap:anywhere}
 #extraRows35 input,.sheet35 input[type=radio]{width:17px;height:17px;flex-shrink:0;accent-color:var(--interactive);appearance:auto}
@@ -1805,7 +1807,7 @@ body.overlay-open #updateNotice{display:none}
 .menu35 .quiet35{text-align:center;background:color-mix(in srgb,var(--text) 7%,transparent);margin-top:8px}
 @media(max-width:570px){
   #pages35:not([hidden]){gap:7px;flex-wrap:wrap}
-  #pages35 .btn,#pages35 select{padding:10px 8px;font-size:12px}
+  #pages35 .btn,#pages35 select{padding-block:10px;font-size:12px}#pages35 .btn{padding-inline:8px}
   #pages35 label{font-size:0;gap:0}
   .sheet35{padding:18px}
   .menu35{margin:auto auto max(16px,env(safe-area-inset-bottom));width:100%;padding:12px}
@@ -1908,4 +1910,72 @@ body.overlay-open #updateNotice{display:none}
 }
 @media(max-width:379px){
   :root[data-size=small] #grid{--cols:2}
+}
+
+/* Sauvegardes et récupération */
+#backupData{margin:0 0 20px}
+#backupData p,#exportImagesProgress{font-size:13px;color:var(--text-muted);line-height:1.45;margin:7px 0 15px}
+#exportImagesProgress:empty{display:none}
+.backupActions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#backupData .btn{width:100%;min-height:44px;padding:10px;border-radius:14px;background:var(--soft);color:var(--text)}
+#backupData .backupActions button{background:var(--accent-soft);color:var(--interactive)}
+.backupActions svg{fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+#backupData #pasteBackup{display:flex;margin:0 auto 6px;min-height:44px}
+@media(hover:hover){#backupData .btn:hover{background:var(--hover)}}
+@media(max-width:370px){.backupActions{grid-template-columns:1fr}}
+
+/* Même contrôle pour les formulaires, les filtres et les fiches créées à la demande. */
+:root body select:not([multiple]){
+  appearance:none;border:1px solid var(--line);border-radius:14px;
+  background:var(--soft) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23888b95' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E") right 10px center/15px no-repeat;
+  color:var(--text);min-height:42px;padding-inline:12px 32px;
+  white-space:nowrap;text-overflow:ellipsis;overflow:hidden;cursor:pointer;
+  transition:background-color .14s,border-color .14s;
+}
+:root body select:disabled{cursor:default}
+@media(hover:hover){:root body select:enabled:hover{background-color:var(--hover)}}
+@media(pointer:coarse){:root body select:not([multiple]){min-height:44px}}
+
+/* Le navigateur conserve le focus, la saisie au clavier et les options dynamiques. */
+@supports (appearance:base-select) and selector(select::picker(select)){
+  :root body select:not([multiple]),select::picker(select){appearance:base-select}
+  select::picker-icon{display:none}
+  select>button{
+    display:block;min-width:0;width:100%;padding:0;text-align:start;
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:none;
+  }
+  /* La largeur du bouton ne doit pas suivre celle du libellé sélectionné. */
+  @media(min-width:761px){
+    #sortBy{width:13.5em}
+    #filterStatus{width:11em}
+    #filterPlaylist{width:13em}
+    #cardSize{width:9em}
+    #calFilter{width:14em}
+  }
+  :root body select:open{border-color:var(--interactive);background-color:var(--accent-soft)}
+  select::picker(select){
+    background:var(--surface);color:var(--text);border:1px solid var(--line-strong);
+    border-radius:17px;padding:5px;margin-block:5px;box-shadow:0 10px 32px #0003;
+    min-inline-size:min(215px,94vw);max-inline-size:min(440px,94vw);
+    min-inline-size:min(max(215px,anchor-size(width)),440px,94vw);
+    max-block-size:min(360px,48dvh);overscroll-behavior:contain;scroll-padding:5px;
+  }
+  :root select option{
+    background:transparent;color:var(--text);border-radius:11px;
+    padding:9px 12px;min-height:39px;font-size:14px;font-weight:500;line-height:1.35;
+    white-space:normal;overflow-wrap:anywhere;gap:12px;
+  }
+  select option::checkmark{order:1;margin-inline-start:auto;color:var(--interactive)}
+  :root select option:checked{background:var(--accent-soft);font-weight:600}
+  :root select option:disabled{color:var(--text-faint)}
+  :root select option:focus-visible{outline:2px solid var(--interactive);outline-offset:-2px}
+  @media(hover:hover){:root select option:enabled:hover{background:var(--hover)}}
+  @media(pointer:coarse){:root select option{min-height:44px;font-size:16px}}
+  @media(prefers-reduced-motion:no-preference){
+    select:open::picker(select){animation:menuIn .13s ease-out}
+    @keyframes menuIn{from{opacity:0;transform:translateY(-3px)}}
+  }
+}
+@media(forced-colors:active){
+  :root body select:not([multiple]){appearance:auto;background-image:none;padding-right:6px;border-color:ButtonText}
 }

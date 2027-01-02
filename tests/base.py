@@ -4,7 +4,12 @@ import json, traceback, time, urllib.parse, os
 root=Path(__file__).resolve().parents[1]
 src=root
 pw=sync_playwright().start()
-browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('MW_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
+if os.environ.get('MW_BROWSER') == 'msedge':
+ browser=pw.chromium.launch(channel='msedge')
+elif os.environ.get('MW_BROWSER') == 'webkit':
+ browser=pw.webkit.launch(executable_path=pw.webkit.executable_path)
+else:
+ browser=pw.chromium.launch(headless=True,executable_path=os.environ.get('MW_CHROMIUM'),args=['--no-sandbox','--disable-gpu'])
 origin='https://qa.local/'
 errors=[]
 def route(r):
@@ -12,6 +17,8 @@ def route(r):
  if u.startswith(origin):
   path=src/(u[len(origin):].split('?')[0] or 'index.html')
   if path.name=='site-config.js':return r.fulfill(content_type='application/javascript',body='window.MIWATCHLIST_SITE = null;')
+  # Le type WebP ne figure pas toujours dans le registre MIME de Windows.
+  if path.is_file() and path.suffix=='.webp':return r.fulfill(path=path,content_type='image/webp')
   if path.is_file():return r.fulfill(path=path)
   return r.fulfill(status=404,body='')
  r.abort()

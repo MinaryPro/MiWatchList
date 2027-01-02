@@ -1,14 +1,20 @@
-# MiWatchList 4.0.5
+# MiWatchList 4.0.6
 
 ## Mise à jour de ton site GitHub Pages
 
-1. Dans MiWatchList, ouvre Réglages → Général → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
-2. Télécharge et décompresse le code de la version 4.0.5. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
+1. Dans MiWatchList, ouvre Réglages → Général → Sauvegarde et données → « Exporter mes titres et mon profil ». Garde le fichier JSON sur ton appareil, hors du dépôt.
+2. Télécharge et décompresse le code de la version 4.0.6. Garde ton fichier site-config.js en place sur GitHub. Il contient la configuration publique du projet qui gère ton compte. Cette livraison l’exclut volontairement.
 3. Dans le dossier GitHub où se trouve déjà index.html, choisis « Add file » puis « Upload files ». Glisse le contenu décompressé, y compris le dossier assets, en conservant son arborescence. Laisse les fichiers existants en place et valide l’ensemble en un seul commit. Garde la même adresse GitHub Pages et le même projet Firebase.
 4. Après le déploiement, ouvre MiWatchList en ligne puis Réglages → App → Rechercher des mises à jour. Choisis « Mettre à jour ». Au besoin, ferme toutes les fenêtres et tous les onglets MiWatchList après téléchargement, puis rouvre l’application.
-5. Vérifie que le numéro 4.0.5 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’identifiant d’installation change en 4.0.4. Suis la procédure Edge ci-dessous pour remplacer l’ancien raccourci. Tu peux conserver la sauvegarde JSON sans la réimporter.
+5. Vérifie que le numéro 4.0.6 est affiché, que ta bibliothèque est présente sur le bon compte et que le mode hors connexion est disponible. L’identifiant d’installation change en 4.0.4. Suis la procédure Edge ci-dessous pour remplacer l’ancien raccourci. Tu peux conserver la sauvegarde JSON sans la réimporter.
 
 Si tu vois une bibliothèque vide après la mise à jour, vérifie d’abord ton compte, l’adresse du site et la présence de site-config.js à côté de index.html. Évite de remplacer les données avant d’avoir identifié la cause.
+
+## Sauvegardes et sélecteurs en 4.0.6
+
+Ouvre **Réglages → Général → Sauvegarde et données** pour importer un fichier JSON, coller son contenu ou choisir un export. Si ta bibliothèque est vide, « Restaurer une sauvegarde » sur l’accueil ouvre cette section. Le bouton « Importer » dans la bibliothèque vide ouvre directement le sélecteur de fichiers. Vérifie l’aperçu avant de fusionner ou remplacer tes titres.
+
+Les menus suivent le thème de l’application et la couleur d’accent. Les navigateurs compatibles affichent une coche sur le choix actuel. Les autres gardent le menu du système. Dans une fiche, Échap referme d’abord le menu ouvert.
 
 ## Réglages en 4.0.5
 
@@ -113,7 +119,7 @@ Chaque compte doit avoir accès uniquement à ses propres chemins users/<uid>/li
 
 ### Sauvegardes
 
-Réglages → Général → « Exporter mes titres et mon profil » crée un fichier JSON version 3 avec les titres, les listes, le profil, sa photo éventuelle et les préférences d’interface. Les clés API, le mot de passe, les jetons de connexion, les rappels locaux, les historiques de restauration et la corbeille restent exclus. Garde ce fichier privé. Son import conserve le profil actuel par défaut. Coche « Restaurer aussi le profil et les préférences du fichier » pour les remplacer. Si la synchronisation du profil est active, ces changements sont aussi envoyés au compte.
+Réglages → Général → Sauvegarde et données → « Exporter mes titres et mon profil » crée un fichier JSON version 3 avec les titres, les listes, le profil, sa photo éventuelle et les préférences d’interface. Les clés API, le mot de passe, les jetons de connexion, les rappels locaux, les historiques de restauration et la corbeille restent exclus. Garde ce fichier privé. Son import conserve le profil actuel par défaut. Coche « Restaurer aussi le profil et les préférences du fichier » pour les remplacer. Si la synchronisation du profil est active, ces changements sont aussi envoyés au compte.
 
 Les exports historiques, les sauvegardes automatiques de titres et l’import par collage restent disponibles. L’export avec images tente de conserver les affiches dans le fichier, indépendamment de celui du profil.
 

@@ -22,3 +22,17 @@ jobs:
       - run: python -m pip install -r tests/requirements.txt
       - run: python -m playwright install --with-deps chromium
       - run: python tests/run.py
+  edge:
+    runs-on: windows-latest
+    timeout-minutes: 10
+    env:
+      MW_BROWSER: msedge
+      PYTHONUTF8: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r tests/requirements.txt
+      - run: python tests/controls.py
+      - run: python tests/settings.py

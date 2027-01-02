@@ -159,8 +159,11 @@ function createAgenda({$,ownKey,settings,media,all,mark,go,showPopup,hidePopup,w
       const fill=()=>{
         const q=$("dateSearch").value;
         const select=$("dateTitle");
-        select.replaceChildren(new Option("Sélectionne un titre",""));
-        for(const it of choices)if(!q||matches(it,q))select.add(new Option(it.title+" · "+CAT_LABELS[it.category]+(it.year?" ("+it.year+")":""),String(it.id)));
+        // Conserver le bouton du sélecteur lors du filtrage des titres.
+        const options=document.createDocumentFragment();
+        options.append(new Option("Sélectionne un titre",""));
+        for(const it of choices)if(!q||matches(it,q))options.append(new Option(it.title+" · "+CAT_LABELS[it.category]+(it.year?" ("+it.year+")":""),String(it.id)));
+        select.replaceChildren(...select.querySelectorAll("button"),options);
         if(id!=null&&!q)select.value=String(id);
         else if(select.options.length===2)select.selectedIndex=1;
       };

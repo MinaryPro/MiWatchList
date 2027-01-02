@@ -1264,6 +1264,9 @@
     $("back").onclick=()=>row.scrollBy({left:-row.clientWidth});
     $("forward").onclick=()=>row.scrollBy({left:row.clientWidth});
     document.addEventListener("keydown",e=>{
+      // Le navigateur gère Échap et Tab dans le menu avant la fenêtre qui le contient.
+      const menu=e.target.closest("select");
+      if(menu && CSS.supports("selector(select:open)") && menu.matches(":open"))return;
       if(document.querySelector("dialog[open]"))return;
       if(e.key==="Escape"){
         if(activePopup)hidePopup();else if(selectionMode)toggleSelectionMode(true);
@@ -1573,8 +1576,9 @@
     }
     newBtn.style.display = "flex";
     const current = playlistSel.value;
-    playlistSel.innerHTML = `<option value="all">Toutes les listes</option>` +
-      playlistNames.map(t=>`<option value="${escapeHtml(t)}">${escapeHtml(t)}</option>`).join("");
+    playlistSel.length=1;
+    playlistSel.selectedIndex=0;
+    for(const name of playlistNames)playlistSel.add(new Option(name,name));
     if(playlistNames.includes(current)) playlistSel.value = current;
     playlistSel.style.display=playlistNames.length?"block":"none";
   }
@@ -1605,7 +1609,10 @@
     }
   }
 
-  function renderResumeSection(){follow.render();}
+  function renderResumeSection(){
+    $("recover").hidden=items.length>0;
+    follow.render();
+  }
   function reconcileCards(parent,rows,make){
     const old=new Map([...parent.children].map(c=>[c._row.id,c]));
     const initial=!old.size?document.createDocumentFragment():null;
@@ -2451,7 +2458,9 @@
   }
   function bulkLists(){
     const menu=$("bulkLists");
-    menu.innerHTML='<option value="">Ajouter à une liste…</option><option value="new">+ Nouvelle liste</option>';
+    menu.length=0;
+    menu.add(new Option("Ajouter à une liste…",""));
+    menu.add(new Option("+ Nouvelle liste","new"));
     for(const name of names())menu.add(new Option(name,"name:"+name));
   }
   function showListBar(){
@@ -3215,6 +3224,11 @@
     showPopup("settingsOverlay");
     refreshStorageUsage();
   }
+  function openBackupSettings(action){
+    openSettings();
+    $("backupTitle").scrollIntoView({block:"start",behavior:"instant"});
+    $(action).focus({preventScroll:true});
+  }
   function closeSettings(){hidePopup();}
 
   function formatBytes(bytes){
@@ -3334,9 +3348,9 @@
       if(draft&&JSON.stringify(draft)!==JSON.stringify(readProfile())&&!confirm("Ouvrir Cloud sans enregistrer tes modifications du profil ?"))return;
       hidePopup();openSettings(2);
     };
-    document.getElementById("exportBtn").addEventListener("click", exportData);
     document.getElementById("refreshCloudBtn").addEventListener("click", forceRefreshFromCloud);
-    document.getElementById("backupReminderExport").addEventListener("click", exportData);
+    $("recover").onclick=()=>openBackupSettings("importBtn");
+    $("backupReminderSettings").onclick=()=>openBackupSettings("saveJson");
     document.getElementById("exportImagesBtn").addEventListener("click", exportDataWithImages);
     document.getElementById("backupReminderDismiss").addEventListener("click", ()=>{
       localStorage.setItem(ownKey("reminder_dismissed"), new Date().toISOString().slice(0,10));

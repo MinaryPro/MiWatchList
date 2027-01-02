@@ -1,6 +1,6 @@
 # Tests de MiWatchList
 
-Les essais sont exécutés avec Chromium, sans compte utilisateur ni connexion à Firebase. Les catalogues et la synchronisation sont simulés ou bloqués. Aucun appel n'est effectué vers la base personnelle.
+Les essais sont exécutés par défaut avec Chromium, sans compte utilisateur ni connexion à Firebase. Les catalogues et la synchronisation sont simulés ou bloqués. Aucun appel n'est effectué vers la base personnelle.
 
 ## Exécuter les tests
 
@@ -18,6 +18,8 @@ Le scénario de migration utilise le commit 3.0 présent dans l'historique Git. 
 
 Les tests vérifient la syntaxe JavaScript, le manifeste PWA, les références et versions, les imports, l'export, le compteur de saison, les listes, les conflits simulés, les tailles d’écran, la stabilité des onglets des réglages avec 300 titres, la sauvegarde des préférences et le passage de la V3.0 à la version testée avec 300 titres, puis la lecture et l'écriture hors connexion.
 
-Un test sur Safari réel et sur le compte de l'utilisateur reste nécessaire avant de déclarer la compatibilité complète. Ne pas utiliser les données personnelles dans les tests.
+Le parcours `python tests/controls.py` vérifie les sauvegardes JSON, les menus créés à la demande, le clavier et le tactile. Pour le rejouer, ainsi que `python tests/settings.py`, définir `MW_BROWSER=msedge` avec Edge installé ou `MW_BROWSER=webkit` après `python -m playwright install --with-deps webkit`. Utiliser un navigateur récent compatible avec `appearance: base-select`.
+
+Les formats mobiles sont simulés. Un contrôle sur Safari et sur appareils physiques reste utile. Ne pas utiliser les données personnelles dans les tests.
 
 Sur GitHub, le workflow de tests est prévu pour les demandes de fusion et les déclenchements manuels. Il ne contient aucune étape de déploiement.

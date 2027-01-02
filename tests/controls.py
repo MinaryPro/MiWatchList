@@ -1,6 +1,7 @@
 """Parcours JSON et sélecteurs réels, sans compte ni service externe."""
+import base64
 import json
-from base import browser, end, export, new, tab
+from base import browser, end, export, new, root, tab
 
 row = dict(title="Orbite", category="serie", source="manual", externalId="s1",
            status="en_cours", dateAdded="2020-01-01", genres=["Aventure"], poster="assets/dune.webp")
@@ -20,7 +21,9 @@ try:
     p.click("#backupReminderSettings")
     assert p.evaluate("document.activeElement.id === 'saveJson'")
     assert export(p, "#saveJson")[0]["title"] == "Orbite"
-    assert export(p, "#exportImagesBtn")[0]["poster"].startswith("data:image/")
+    image = export(p, "#exportImagesBtn")[0]["poster"]
+    assert image.startswith("data:image/webp;base64,"), image[:48]
+    assert base64.b64decode(image.split(",", 1)[1]) == (root / row["poster"]).read_bytes()
     saved = export(p)
     assert saved["version"] == 3 and saved["items"][0]["title"] == "Orbite"
     tab(p, "home")

@@ -17,6 +17,8 @@ def route(r):
  if u.startswith(origin):
   path=src/(u[len(origin):].split('?')[0] or 'index.html')
   if path.name=='site-config.js':return r.fulfill(content_type='application/javascript',body='window.MIWATCHLIST_SITE = null;')
+  # Le type WebP ne figure pas toujours dans le registre MIME de Windows.
+  if path.is_file() and path.suffix=='.webp':return r.fulfill(path=path,content_type='image/webp')
   if path.is_file():return r.fulfill(path=path)
   return r.fulfill(status=404,body='')
  r.abort()
